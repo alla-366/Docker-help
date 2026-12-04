@@ -1,0 +1,25 @@
+دستور docker image prune
+
+کاربرد:
+پاک‌سازی Imageهای بلااستفاده. در حالت پیش‌فرض، Imageهای Dangling حذف می‌شوند.
+
+ساختار:
+docker image prune [OPTIONS]
+
+گزینه‌های مهم:
+-a, --all
+    حذف تمام Imageهایی که هیچ کانتینری به آن‌ها وابسته نیست.
+-f, --force
+    اجرا بدون تأیید.
+--filter
+    فیلترکردن بر اساس معیارهایی مانند until و label.
+
+مثال:
+docker image prune
+docker image prune -a
+docker image prune -f
+docker image prune --filter "until=168h"
+
+نکته:
+- Dangling Image معمولاً Image بدون Tag و بدون ارجاع مفید است.
+- گزینه -a دامنه حذف را گسترده‌تر می‌کند؛ قبل از اجرا Imageهای موردنیاز را بررسی کنید.
