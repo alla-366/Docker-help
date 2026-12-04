@@ -1,0 +1,25 @@
+دستور docker port
+
+کاربرد:
+نمایش نگاشت Portهای منتشرشده یک کانتینر بین میزبان و داخل کانتینر.
+
+ساختار:
+docker port CONTAINER [PRIVATE_PORT[/PROTO]]
+
+آرگومان‌ها:
+CONTAINER                 نام یا شناسه کانتینر
+PRIVATE_PORT[/PROTO]      پورت داخلی کانتینر، به‌همراه پروتکل اختیاری tcp یا udp
+
+مثال:
+docker port web
+docker port web 80
+docker port web 53/udp
+
+خروجی نمونه:
+80/tcp -> 0.0.0.0:8080
+یعنی پورت 8080 میزبان به پورت 80 کانتینر نگاشت شده است.
+
+نکته‌ها:
+- فقط Portهایی نمایش داده می‌شوند که هنگام ایجاد کانتینر Publish شده باشند.
+- برای Publish کردن پورت هنگام ساخت کانتینر از docker run -p HOST_PORT:CONTAINER_PORT استفاده کنید.
+- برای دیدن تنظیمات کامل شبکه و Portها از docker inspect استفاده کنید.
