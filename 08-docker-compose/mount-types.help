@@ -1,0 +1,88 @@
+# انواع Mount در Docker Compose
+
+Mountها در بخش `services.<service>.volumes` تعریف می‌شوند. فرم کوتاه برای موارد ساده و فرم بلند برای کنترل دقیق مناسب است.
+
+## 1) Named Volume
+```yaml
+services:
+  db:
+    image: postgres:17
+    volumes:
+      - db-data:/var/lib/postgresql/data
+volumes:
+  db-data:
+```
+
+## 2) Bind Mount
+```yaml
+services:
+  app:
+    image: myapp
+    volumes:
+      - ./src:/app/src
+```
+فرم بلند:
+```yaml
+services:
+  app:
+    image: myapp
+    volumes:
+      - type: bind
+        source: ./src
+        target: /app/src
+        read_only: true
+        bind:
+          create_host_path: false
+```
+
+## 3) Anonymous Volume
+```yaml
+services:
+  app:
+    image: myapp
+    volumes:
+      - /var/cache/app
+```
+
+## 4) tmpfs
+```yaml
+services:
+  app:
+    image: myapp
+    tmpfs:
+      - /run
+      - /tmp:size=64m,mode=1777
+```
+یا فرم بلند:
+```yaml
+services:
+  app:
+    image: myapp
+    volumes:
+      - type: tmpfs
+        target: /tmp
+        tmpfs:
+          size: 67108864
+          mode: 1777
+```
+
+## 5) Volume با Driver Options
+```yaml
+volumes:
+  shared-data:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: /srv/shared-data
+```
+
+## گزینه‌های رایج
+- `source`: نام Volume یا مسیر Host.
+- `target`: مقصد در Container.
+- `read_only`: فقط‌خواندنی.
+- `volume.nocopy`: جلوگیری از کپی اولیه محتوای مقصد در Volume خالی.
+- `bind.propagation`: تنظیم Propagation در Linux.
+- `bind.create_host_path`: کنترل ایجاد مسیر مبدأ در نسخه‌های جدید Compose.
+
+`docker compose down` معمولاً Named Volume را نگه می‌دارد؛ `down -v` آن‌ها را حذف می‌کند. Bind Mount با down حذف نمی‌شود.
