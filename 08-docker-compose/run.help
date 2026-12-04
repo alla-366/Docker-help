@@ -1,0 +1,26 @@
+دستور docker compose run
+
+کاربرد:
+اجرای یک فرمان در یک کانتینر یک‌باره بر اساس یکی از سرویس‌های تعریف‌شده در compose.yaml. برخلاف docker compose up، معمولاً پورت‌های سرویس را منتشر نمی‌کند مگر با --service-ports.
+
+ساختار:
+docker compose run [OPTIONS] SERVICE [COMMAND] [ARG...]
+
+گزینه‌های مهم:
+--name NAME          تعیین نام کانتینر
+-d, --detach         اجرا در پس‌زمینه
+--rm                 حذف کانتینر پس از پایان فرمان
+-p, --publish        انتشار پورت
+--service-ports      انتشار پورت‌های تعریف‌شده برای سرویس
+--no-deps            اجرا بدون راه‌اندازی وابستگی‌های سرویس
+-e, --env            تنظیم متغیر محیطی
+-u, --user           تعیین کاربر داخل کانتینر
+-w, --workdir        تعیین مسیر کاری
+
+مثال:
+docker compose run web python manage.py migrate
+docker compose run --rm web python manage.py test
+docker compose run --service-ports web
+
+نکته:
+این دستور برای اجرای کارهای یک‌باره مانند migration، تست و فرمان مدیریتی مناسب است. برای بالا آوردن پایدار سرویس‌ها از docker compose up استفاده کنید.
