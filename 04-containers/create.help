@@ -1,0 +1,31 @@
+# docker container create
+
+ساخت Container از روی Image بدون اجرای آن. Container در وضعیت Created باقی می‌ماند تا با `docker start` اجرا شود.
+
+## Syntax
+```bash
+docker container create [OPTIONS] IMAGE [COMMAND] [ARG...]
+```
+
+## گزینه‌های مهم
+- `--name`: نام Container.
+- `-p, --publish`: انتشار پورت Host به Container.
+- `-v, --volume`: اتصال Volume یا Bind Mount.
+- `--mount`: تعریف Mount با فرم صریح.
+- `--network`: اتصال به Network.
+- `-e, --env`: متغیر محیطی.
+- `--restart`: سیاست Restart.
+- `--memory`, `--cpus`: محدودیت منابع.
+- `-w, --workdir`: تعیین Working Directory.
+- `-u, --user`: اجرای فرآیند با User مشخص.
+- `--entrypoint`: جایگزینی Entrypoint Image.
+- `-it`: تخصیص TTY و اتصال ورودی تعاملی.
+
+## مثال
+```bash
+docker create --name web -p 8080:80 nginx
+docker create --name db -e POSTGRES_PASSWORD=change-me postgres:17
+docker start web
+```
+
+`docker create` فقط Container را می‌سازد؛ برای اجرا باید `docker start` بزنید. دستور کوتاه `docker create` معادل `docker container create` است.
