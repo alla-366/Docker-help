@@ -1,0 +1,44 @@
+# Replicas در Docker Swarm
+
+Replica تعداد Taskهایی است که Swarm برای یک Service در حالت `replicated` باید اجرا کند.
+
+## ساخت Service با Replica
+```bash
+docker service create --name web --replicas 3 nginx:alpine
+```
+
+## تغییر تعداد Replica
+```bash
+docker service scale web=5
+docker service update --replicas 5 web
+docker service update --replicas 1 web
+```
+
+## مشاهده وضعیت
+```bash
+docker service ls
+docker service ps web
+```
+در خروجی `docker service ls` مقدار `3/3` یعنی سه Replica مورد انتظار و سه Replica در وضعیت Running گزارش شده‌اند؛ `2/3` یعنی یک Replica هنوز به وضعیت مطلوب نرسیده است.
+
+## Modeها
+- `replicated`: تعداد Taskها با `--replicas` تعیین می‌شود.
+- `global`: یک Task روی هر Node واجد شرایط؛ تعداد Replica دستی تعیین نمی‌شود.
+
+```bash
+docker service create --name agent --mode global nginx:alpine
+```
+
+## محدودیت تعداد روی هر Node
+```bash
+docker service create --name web --replicas 6 --replicas-max-per-node 2 nginx
+```
+یا در Update:
+```bash
+docker service update --replicas-max-per-node 2 web
+```
+
+## نکات
+- Swarm تلاش می‌کند Desired State را حفظ کند؛ خرابی Task معمولاً باعث ایجاد Task جایگزین می‌شود.
+- اگر ظرفیت، Constraint یا منابع کافی نباشد، Replicaها ممکن است Pending بمانند.
+- افزایش Replica الزاماً به معنی توزیع مساوی روی Nodeها نیست؛ از Placement Preference و Constraint برای کنترل محل اجرا استفاده کنید.
