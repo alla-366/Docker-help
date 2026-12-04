@@ -1,0 +1,236 @@
+# راهنمای جامع Docker Compose
+
+## 1. Docker Compose چیست؟
+Docker Compose ابزاری برای تعریف و اجرای برنامه‌های چندکانتینری با یک فایل YAML است. سرویس‌ها، شبکه‌ها، Volumeها و تنظیمات محیطی را می‌توان در یک پیکربندی مشترک نگهداری کرد.
+
+فایل‌های رایج:
+- compose.yaml
+- compose.yml
+- docker-compose.yaml
+- docker-compose.yml
+
+روش پیشنهادی جدید استفاده از Docker Compose Plugin با فرمان docker compose است؛ فرمان قدیمی docker-compose ممکن است در نصب‌های Legacy دیده شود.
+
+## 2. ساختار پایه فایل
+
+services:
+  web:
+    image: nginx:alpine
+    ports:
+      - "8080:80"
+    restart: unless-stopped
+
+## 3. Services و گزینه‌های مهم
+
+### image
+انتخاب Image:
+image: nginx:alpine
+
+### build
+ساخت Image از Dockerfile:
+build:
+  context: .
+  dockerfile: Dockerfile
+
+### container_name
+تعیین نام ثابت کانتینر:
+container_name: my-web
+نکته: نام ثابت می‌تواند مقیاس‌پذیری سرویس به چند Replica را محدود کند.
+
+### command
+Override کردن CMD ایمیج:
+command: ["nginx", "-g", "daemon off;"]
+
+### entrypoint
+Override کردن ENTRYPOINT ایمیج:
+entrypoint: ["python", "app.py"]
+
+### ports
+انتشار پورت میزبان به کانتینر:
+ports:
+  - "8080:80"
+  - "127.0.0.1:9000:9000"
+فرمت کلی HOST:CONTAINER؛ در صورت نیاز پروتکل نیز مشخص می‌شود، مانند "5353:53/udp".
+
+### expose
+اعلام پورت داخلی برای ارتباط سرویس‌ها، بدون Publish کردن آن روی Host:
+expose:
+  - "8080"
+
+### environment
+تعریف Environment Variable:
+environment:
+  APP_ENV: production
+  LOG_LEVEL: info
+
+### env_file
+خواندن متغیرها از فایل:
+env_file:
+  - .env
+فایل‌های دارای رمز و اطلاعات حساس را در Git Commit نکنید.
+
+### volumes
+اتصال Bind Mount یا Named Volume:
+volumes:
+  - ./html:/usr/share/nginx/html:ro
+  - app_data:/var/lib/app
+
+### networks
+اتصال سرویس به شبکه:
+networks:
+  - frontend
+
+### depends_on
+تعیین ترتیب ایجاد/شروع سرویس‌ها:
+depends_on:
+  - db
+این گزینه به‌تنهایی تضمین نمی‌کند دیتابیس واقعاً آماده پذیرش اتصال باشد. برای آمادگی از healthcheck و شرط service_healthy در نسخه‌های پشتیبان استفاده کنید.
+
+### restart
+سیاست Restart:
+restart: no
+restart: always
+restart: on-failure
+restart: unless-stopped
+
+### healthcheck
+بررسی سلامت سرویس:
+healthcheck:
+  test: ["CMD", "curl", "-f", "http://localhost/health"]
+  interval: 30s
+  timeout: 5s
+  retries: 3
+  start_period: 10s
+
+### deploy
+تنظیمات Deploy در برخی حالت‌ها و به‌ویژه Swarm کاربرد دارد؛ همه گزینه‌های deploy الزاماً در اجرای معمول Compose محلی اعمال نمی‌شوند.
+
+## 4. تعریف Volumes و Networks در سطح ریشه
+
+volumes:
+  app_data:
+
+networks:
+  frontend:
+    driver: bridge
+  backend:
+    internal: true
+
+سرویس‌ها می‌توانند به شبکه‌های جداگانه متصل شوند تا ارتباطات محدود و معماری قابل‌کنترل‌تر باشد.
+
+## 5. متغیرها و فایل .env
+نمونه .env:
+APP_TAG=1.4
+WEB_PORT=8080
+
+استفاده در Compose:
+services:
+  web:
+    image: myapp:${APP_TAG}
+    ports:
+      - "${WEB_PORT}:80"
+
+برای مشاهده مقادیر نهایی و پیکربندی Resolve‌شده:
+docker compose config
+
+## 6. فرمان‌های اصلی Compose
+
+### بررسی و اعتبارسنجی
+docker compose version
+docker compose config
+docker compose config --services
+docker compose config --images
+
+### ساخت و اجرا
+docker compose up
+docker compose up -d
+docker compose up --build
+docker compose up -d --build web
+
+### وضعیت و فهرست
+docker compose ps
+docker compose ls
+docker compose top
+docker compose stats
+
+### لاگ و ورود به کانتینر
+docker compose logs
+docker compose logs -f --tail 100 web
+docker compose exec web sh
+docker compose run --rm web python manage.py migrate
+
+### توقف و شروع مجدد
+docker compose stop
+docker compose start
+docker compose restart
+docker compose pause
+docker compose unpause
+
+### حذف منابع پروژه
+docker compose down
+docker compose down --volumes
+docker compose down --rmi local
+
+هشدار: down --volumes داده‌های Volumeهای نام‌گذاری‌شده و ناشناس متصل به پروژه را حذف می‌کند. قبل از اجرا Backup و وابستگی‌ها را بررسی کنید.
+
+## 7. مقیاس‌دهی
+docker compose up -d --scale worker=3
+برای Scale کردن، از container_name ثابت برای سرویسی که چند Replica می‌خواهد استفاده نکنید.
+
+## 8. پروفایل‌ها
+services:
+  debug:
+    image: busybox
+    command: ["sleep", "3600"]
+    profiles: ["debug"]
+
+اجرا:
+docker compose --profile debug up -d
+
+## 9. الگوی پروژه نمونه
+
+services:
+  web:
+    image: nginx:alpine
+    ports:
+      - "8080:80"
+    depends_on:
+      - app
+    networks:
+      - frontend
+
+  app:
+    image: myapp:1.0
+    environment:
+      APP_ENV: production
+    networks:
+      - frontend
+      - backend
+
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: appdb
+      POSTGRES_USER: appuser
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    networks:
+      - backend
+
+volumes:
+  db_data:
+
+networks:
+  frontend:
+  backend:
+    internal: true
+
+## 10. نکات عملی و امنیتی
+- برای اجرای سرویس‌های پایدار از docker compose up -d استفاده کنید.
+- برای اعمال تغییرات Image یا پیکربندی، از up استفاده کنید؛ restart کانتینر را بازسازی نمی‌کند.
+- برای مشاهده پیکربندی نهایی و خطاهای Merge از docker compose config کمک بگیرید.
+- برای داده‌های پایدار از Volume استفاده کنید، نه لایه قابل‌نوشتن کانتینر.
+- رمزها را در فایل Compose یا Repository عمومی Hard-code نکنید؛ از Secrets یا راهکار مدیریت Secret مناسب محیط استفاده کنید.
+- سرویس‌ها را در شبکه‌های لازم قرار دهید و فقط پورت‌های موردنیاز را Publish کنید.
+- نسخه Compose و قابلیت‌های پشتیبانی‌شده را با docker compose version و docker compose COMMAND --help بررسی کنید.
