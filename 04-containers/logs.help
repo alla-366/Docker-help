@@ -1,0 +1,38 @@
+دستور docker logs
+
+کاربرد:
+نمایش خروجی استاندارد (stdout) و خطای استاندارد (stderr) یک کانتینر. برای بررسی خطاهای برنامه و عیب‌یابی سرویس‌ها کاربرد دارد.
+
+ساختار:
+docker logs [OPTIONS] CONTAINER
+
+معادل کامل:
+docker container logs [OPTIONS] CONTAINER
+
+گزینه‌های مهم:
+-f, --follow
+    دنبال‌کردن پیوسته لاگ‌های جدید.
+--tail N
+    نمایش N خط آخر؛ مقدار all همه خطوط موجود را نشان می‌دهد.
+-t, --timestamps
+    افزودن Timestamp به هر خط.
+--since TIME
+    نمایش لاگ‌های بعد از زمان مشخص یا بازه نسبی، مانند 10m یا 1h.
+--until TIME
+    نمایش لاگ‌ها تا زمان مشخص.
+--details
+    نمایش اطلاعات اضافی همراه لاگ، در صورت وجود.
+
+مثال:
+docker logs web
+docker logs -f web
+docker logs --tail 100 web
+docker logs -t web
+docker logs --since 30m web
+docker logs --since 1h --until 10m web
+docker logs -f --tail 50 web
+
+نکته‌ها:
+- برای خروج از حالت follow کلیدهای Ctrl+C را بزنید؛ این کار کانتینر را متوقف نمی‌کند.
+- docker logs فقط لاگ‌هایی را نشان می‌دهد که از مسیر Logging قابل‌دسترسی Docker باشند؛ برنامه‌ای که لاگ را فقط در فایل داخلی می‌نویسد ممکن است در این خروجی دیده نشود.
+- برای بررسی تنظیمات Logging Driver از docker inspect استفاده کنید.
