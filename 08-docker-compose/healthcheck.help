@@ -1,0 +1,62 @@
+# Healthcheck در Docker Compose
+
+Healthcheck وضعیت سلامت فرآیند داخل Container را با اجرای دوره‌ای یک دستور بررسی می‌کند. Running بودن Container به‌تنهایی به‌معنی Healthy بودن برنامه نیست.
+
+## نمونه
+```yaml
+services:
+  web:
+    image: nginx:alpine
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+      start_interval: 5s
+```
+
+## فیلدها
+- `test`: فرمان Probe؛ `CMD` آرایه‌ای یا `CMD-SHELL` با Shell.
+- `interval`: فاصله بررسی‌ها.
+- `timeout`: حداکثر زمان هر بررسی.
+- `retries`: شکست‌های متوالی لازم برای Unhealthy.
+- `start_period`: مهلت Grace در Startup.
+- `start_interval`: فاصله Probe در Start Period، در نسخه‌های پشتیبان.
+- `disable: true` یا `test: ["NONE"]`: غیرفعال‌سازی.
+
+## CMD و CMD-SHELL
+```yaml
+healthcheck:
+  test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+```
+```yaml
+healthcheck:
+  test: ["CMD-SHELL", "curl -fsS http://localhost:8080/health || exit 1"]
+```
+CMD به Shell وابسته نیست؛ CMD-SHELL از Shell پیش‌فرض Image استفاده می‌کند.
+
+## depends_on و Healthy
+```yaml
+services:
+  db:
+    image: postgres:17
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+  app:
+    image: myapp:1.0
+    depends_on:
+      db:
+        condition: service_healthy
+```
+
+## بررسی
+```bash
+docker compose ps
+docker inspect --format '{{json .State.Health}}' CONTAINER
+```
+
+فرمان Probe باید در Image موجود باشد؛ همه Imageها curl یا wget ندارند. `service_healthy` در Compose محلی را با رفتار `docker stack deploy` یکسان فرض نکنید.
