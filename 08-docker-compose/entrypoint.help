@@ -1,0 +1,44 @@
+# گزینه entrypoint در Docker Compose
+
+## کاربرد
+گزینه entrypoint در فایل Compose، ENTRYPOINT تعریف‌شده در Image را Override می‌کند.
+
+## ساختار YAML
+services:
+  app:
+    image: myapp:latest
+    entrypoint: ["python", "app.py"]
+
+## فرم رشته‌ای و آرایه‌ای
+فرم آرایه‌ای (Exec form) معمولاً برای کنترل دقیق‌تر و مدیریت بهتر سیگنال‌ها مناسب است:
+entrypoint: ["python", "app.py"]
+
+فرم رشته‌ای:
+entrypoint: /app/start.sh
+
+در فرم رشته‌ای، رفتار Shell و نحوه تفسیر فرمان را در نظر بگیرید؛ برای اجرای Shell صریح می‌توان نوشت:
+entrypoint: ["/bin/sh", "-c", "echo starting; exec python app.py"]
+
+## ارتباط با command
+- entrypoint در Compose، ENTRYPOINT ایمیج را جایگزین می‌کند.
+- command در Compose، CMD ایمیج را جایگزین می‌کند یا آرگومان/فرمان زمان اجرا را تعیین می‌کند.
+- اگر entrypoint مقداردهی شود، CMD ایمیج ممکن است در رفتار نهایی دخیل نباشد؛ ترکیب دقیق را با فرم آرایه‌ای و نسخه Compose خود آزمایش کنید.
+
+مثال:
+services:
+  api:
+    image: python:3.12-slim
+    working_dir: /app
+    volumes:
+      - .:/app
+    entrypoint: ["python", "server.py"]
+    command: ["--host", "0.0.0.0", "--port", "8000"]
+
+## خالی‌کردن ENTRYPOINT ایمیج
+برای حذف ENTRYPOINT پیش‌فرض Image در Compose:
+entrypoint: []
+
+## نکته‌ها
+- entrypoint در Compose با دستور ENTRYPOINT در Dockerfile هم‌معناست، اما یکی تنظیم زمان اجرا در Compose و دیگری بخشی از تعریف Image است.
+- برای اجرای فرمان یک‌باره، بسته به نیاز از docker compose run یا docker compose exec استفاده کنید.
+- برای دیدن پیکربندی نهایی Compose از docker compose config استفاده کنید.
