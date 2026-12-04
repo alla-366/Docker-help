@@ -1,0 +1,48 @@
+# انواع Mount در docker run
+
+Mount مسیر یا Storage را به فایل‌سیستم Container متصل می‌کند.
+
+## 1) Volume Mount
+Docker محل ذخیره‌سازی را مدیریت می‌کند.
+```bash
+docker volume create app-data
+docker run -d --name db --mount type=volume,src=app-data,dst=/var/lib/data nginx
+docker run -d -v app-data:/var/lib/data nginx
+```
+
+## 2) Bind Mount
+مسیر مشخص Host به Container متصل می‌شود.
+```bash
+docker run -d --mount type=bind,src="$PWD",dst=/app nginx
+docker run -v "$PWD":/app nginx
+```
+در `--mount` مسیر مبدأ Bind باید وجود داشته باشد؛ رفتار `-v` در ایجاد مسیر می‌تواند متفاوت باشد.
+
+## 3) tmpfs
+داده موقت در حافظه Host نگهداری می‌شود و پایدار نیست.
+```bash
+docker run --tmpfs /run:rw,noexec,nosuid,size=64m nginx
+docker run --mount type=tmpfs,dst=/tmp,tmpfs-size=67108864 nginx
+```
+
+## 4) Anonymous Volume
+```bash
+docker run -v /var/cache/app nginx
+```
+Docker Volume بدون نام مشخص برای مقصد می‌سازد.
+
+## گزینه‌های --mount
+- `type`: volume، bind یا tmpfs.
+- `src`/`source`: نام Volume یا مسیر Host.
+- `dst`/`destination`: مسیر مقصد در Container.
+- `readonly`/`ro`: فقط‌خواندنی.
+- Bind: گزینه‌هایی مانند `bind-propagation` و در نسخه‌های جدید `bind-create-src`.
+- tmpfs: گزینه‌هایی مانند `tmpfs-size` و `tmpfs-mode`.
+
+## Read-only
+```bash
+docker run --mount type=bind,src="$PWD/config",dst=/etc/app,readonly nginx
+docker run -v app-data:/data:ro nginx
+```
+
+برای Mountهای جدید، فرم صریح `--mount` خواناتر است. مسیرهای حساس Host را به Container غیرقابل‌اعتماد Mount نکنید.
