@@ -1,0 +1,61 @@
+# دستورالعمل ENTRYPOINT در Dockerfile
+
+## کاربرد
+دستورالعمل ENTRYPOINT فرمان اصلی کانتینر را مشخص می‌کند. وقتی کانتینر با docker run اجرا می‌شود، آرگومان‌هایی که پس از نام Image می‌آیند معمولاً به ENTRYPOINT اضافه می‌شوند.
+
+## دو فرم اصلی
+
+### 1) Exec form — پیشنهادشده
+ENTRYPOINT ["executable", "param1", "param2"]
+
+مثال:
+ENTRYPOINT ["nginx", "-g", "daemon off;"]
+
+ویژگی‌ها:
+- Shell واسط به‌صورت خودکار اجرا نمی‌شود.
+- برنامه معمولاً PID 1 کانتینر خواهد بود و سیگنال‌های توقف را بهتر دریافت می‌کند.
+- متغیرهای محیطی به شکل $VAR به‌صورت خودکار Expand نمی‌شوند.
+
+### 2) Shell form
+ENTRYPOINT command param1 param2
+
+مثال:
+ENTRYPOINT nginx -g 'daemon off;'
+
+ویژگی‌ها:
+- از طریق Shell اجرا می‌شود.
+- ممکن است برنامه اصلی فرزند Shell باشد و مدیریت سیگنال‌ها دشوارتر شود.
+- برای رفتار قابل‌پیش‌بینی در کانتینرها معمولاً Exec form بهتر است.
+
+## ارتباط ENTRYPOINT و CMD
+- ENTRYPOINT فرمان اجرایی اصلی را تعیین می‌کند.
+- CMD آرگومان‌های پیش‌فرض ENTRYPOINT را تعیین می‌کند؛ یا اگر ENTRYPOINT وجود نداشته باشد، فرمان پیش‌فرض کانتینر را مشخص می‌کند.
+- در Exec form، آرگومان‌های docker run IMAGE ARG... به آرگومان‌های ENTRYPOINT افزوده می‌شوند و CMD پیش‌فرض را جایگزین می‌کنند.
+
+مثال:
+ENTRYPOINT ["python", "app.py"]
+CMD ["--port", "8000"]
+
+اجرا با پیش‌فرض:
+docker run myapp
+
+جایگزینی آرگومان‌های CMD:
+docker run myapp --port 9000
+
+## تفاوت با CMD
+CMD ["nginx", "-g", "daemon off;"]
+فرمان پیش‌فرضی است که کاربر می‌تواند به‌سادگی با آرگومان‌های docker run جایگزین کند.
+
+ENTRYPOINT ["nginx"]
+CMD ["-g", "daemon off;"]
+در این حالت CMD آرگومان پیش‌فرض ENTRYPOINT است.
+
+## Override کردن ENTRYPOINT
+docker run --entrypoint /bin/sh -it myimage
+docker run --entrypoint python myimage --version
+
+## نکات مهم
+- در صورت نیاز به اجرای اسکریپت راه‌انداز، بهتر است اسکریپت با Exec form اجرا شود و در انتها فرمان اصلی را با exec اجرا کند تا سیگنال‌ها درست منتقل شوند.
+- ENTRYPOINT به‌تنهایی یک Process را در زمان Build اجرا نمی‌کند؛ هنگام شروع کانتینر اجرا می‌شود.
+- دستورالعمل‌های ENTRYPOINT متعدد در Dockerfile معمولاً فقط آخرین مورد مؤثر را دارند.
+- برای رفتار درست در زمان توقف، برنامه اصلی باید سیگنال‌های سیستم‌عامل را مدیریت کند.
