@@ -1,0 +1,40 @@
+# docker service create
+
+ساخت Service در Docker Swarm؛ Scheduler تعداد Taskها و محل اجرای آن‌ها را مدیریت می‌کند.
+
+## Syntax
+```bash
+docker service create [OPTIONS] IMAGE [COMMAND] [ARG...]
+```
+
+## گزینه‌های مهم
+- `--name`: نام Service.
+- `--replicas`: تعداد Replica.
+- `--mode`: حالت replicated یا global.
+- `--publish`: انتشار پورت؛ حالت پیش‌فرض ingress.
+- `--network`: اتصال به Overlay Network.
+- `--env`: متغیر محیطی.
+- `--mount`: اتصال Storage.
+- `--constraint`: محدودیت Placement.
+- `--replicas-max-per-node`: حداکثر Replica روی هر Node.
+- `--limit-cpu`, `--limit-memory`: محدودیت منابع.
+- `--reserve-cpu`, `--reserve-memory`: رزرو منابع.
+- `--restart-condition`: سیاست Restart.
+- `--endpoint-mode`: حالت vip یا dnsrr.
+- `--update-*`: تنظیمات Rolling Update.
+
+## مثال
+```bash
+docker service create --name web --replicas 3 --publish published=8080,target=80 nginx:alpine
+docker service create --name worker --mode global nginx
+docker service create --name api --network backend --replicas 2 nginx
+```
+
+## بررسی
+```bash
+docker service ls
+docker service ps web
+docker service inspect web
+```
+
+این دستور روی Manager اجرا می‌شود. برای جزئیات Network و Constraint، فایل‌های راهنمای مربوطه را ببینید.
