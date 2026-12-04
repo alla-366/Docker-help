@@ -1,0 +1,20 @@
+دستور docker volume inspect
+
+کاربرد:
+نمایش اطلاعات یک یا چند Volume، مانند نام، Driver، Mountpoint و Labelها.
+
+ساختار:
+docker volume inspect [OPTIONS] VOLUME [VOLUME...]
+
+گزینه مهم:
+-f, --format FORMAT
+    استخراج فیلدهای مشخص با قالب Go.
+
+مثال:
+docker volume inspect database_data
+docker volume inspect -f '{{.Driver}}' database_data
+docker volume inspect -f '{{.Mountpoint}}' database_data
+docker volume inspect -f '{{json .Labels}}' database_data
+
+نکته:
+Mountpoint مسیر مدیریت‌شده توسط Docker روی میزبان است. تغییر مستقیم فایل‌های آن بدون شناخت Driver و وضعیت سرویس می‌تواند به داده‌ها آسیب بزند.
