@@ -1,0 +1,16 @@
+# docker compose pause
+
+متوقف‌کردن موقت Processهای کانتینرهای سرویس‌های پروژه Compose.
+
+ساختار:
+docker compose pause [SERVICE...]
+
+مثال:
+docker compose pause
+docker compose pause web
+docker compose pause web db
+
+نکته:
+- این دستور کانتینرها را حذف نمی‌کند.
+- برای ادامه اجرا از docker compose unpause استفاده کنید.
+- برای توقف معمول سرویس‌ها از docker compose stop استفاده کنید.
