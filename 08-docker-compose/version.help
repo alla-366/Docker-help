@@ -1,0 +1,14 @@
+دستور docker compose version
+
+کاربرد:
+نمایش نسخه Docker Compose Plugin نصب‌شده.
+
+ساختار:
+docker compose version [OPTIONS]
+
+مثال:
+docker compose version
+docker compose version --short
+
+نکته:
+این دستور نسخه Compose را نشان می‌دهد؛ برای نسخه Docker Engine و Client از docker version استفاده کنید.
