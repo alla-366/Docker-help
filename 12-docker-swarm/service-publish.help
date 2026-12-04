@@ -1,0 +1,56 @@
+# Publish Port در Docker Swarm: --publish
+
+گزینه `--publish` یک پورت Container را از طریق Service در Swarm منتشر می‌کند.
+
+## Syntax
+```bash
+docker service create --publish published=HOST_PORT,target=CONTAINER_PORT[,protocol=tcp|udp][,mode=ingress|host] IMAGE
+```
+
+## پارامترها
+- `published`: پورت منتشرشده روی Node/Cluster.
+- `target`: پورت داخل Container.
+- `protocol`: پروتکل tcp یا udp؛ پیش‌فرض tcp.
+- `mode`: حالت ingress یا host؛ پیش‌فرض ingress.
+
+## مثال‌ها
+فرم کوتاه:
+```bash
+docker service create --name web -p 8080:80 nginx
+```
+فرم بلند:
+```bash
+docker service create --name web \
+  --publish published=8080,target=80,protocol=tcp,mode=ingress \
+  nginx
+```
+UDP:
+```bash
+docker service create --name dns \
+  --publish published=5353,target=53,protocol=udp,mode=ingress \
+  example/dns
+```
+Host mode:
+```bash
+docker service create --name web-host \
+  --publish published=8081,target=80,protocol=tcp,mode=host \
+  nginx
+```
+
+## Ingress در برابر Host
+- `ingress`: Routing Mesh پورت را روی همه Nodeها در دسترس قرار می‌دهد و ترافیک را به Task مناسب هدایت می‌کند.
+- `host`: پورت فقط روی Node میزبان Task منتشر می‌شود؛ Routing Mesh برای آن Publish استفاده نمی‌شود.
+- در Host mode، اجرای چند Task روی یک Node با Published Port یکسان ممکن است با تعارض پورت مواجه شود.
+
+## افزودن و حذف پورت در Service موجود
+```bash
+docker service update --publish-add published=8082,target=80,protocol=tcp,mode=ingress web
+docker service update --publish-rm 8082 web
+```
+برای حذف، مقدار Published Port را مشخص کنید؛ در صورت ابهام چند Publish با پورت‌های متفاوت را با `docker service inspect` بررسی کنید.
+
+## مشاهده
+```bash
+docker service ls
+docker service inspect --pretty web
+```
