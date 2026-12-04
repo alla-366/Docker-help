@@ -1,0 +1,18 @@
+# docker buildx inspect
+
+نمایش جزئیات Builder در Buildx؛ شامل Driver، وضعیت، پلتفرم‌های قابل‌ساخت و Nodeهای Builder.
+
+ساختار:
+docker buildx inspect [OPTIONS] [BUILDER]
+
+گزینه‌های مهم:
+--bootstrap    راه‌اندازی Builder برای آماده‌سازی و نمایش اطلاعات کامل‌تر.
+--format       قالب خروجی در نسخه‌های پشتیبان.
+
+مثال:
+docker buildx inspect
+docker buildx inspect mybuilder
+docker buildx inspect --bootstrap mybuilder
+
+نکته:
+برای دیدن Builderها از docker buildx ls استفاده کنید. این دستور با docker inspect برای Container و Image متفاوت است.
