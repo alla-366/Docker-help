@@ -1,0 +1,45 @@
+# دستورات اصلی docker service
+
+دستورات Service برای تعریف و مدیریت Workloadهای Swarm استفاده می‌شوند و باید روی Manager اجرا شوند.
+
+| دستور | کاربرد |
+|---|---|
+| `docker service create` | ساخت Service |
+| `docker service ls` | فهرست Serviceها |
+| `docker service inspect` | جزئیات Service |
+| `docker service ps` | مشاهده Taskها و وضعیت اجرا |
+| `docker service logs` | مشاهده Log سرویس |
+| `docker service scale` | تغییر تعداد Replica |
+| `docker service update` | تغییر تنظیمات |
+| `docker service rollback` | بازگشت به تنظیمات قبلی |
+| `docker service rm` | حذف Service |
+
+## Create
+```bash
+docker service create --name web --replicas 3 --publish published=8080,target=80 nginx:alpine
+```
+
+## مشاهده
+```bash
+docker service ls
+docker service inspect web
+docker service inspect --pretty web
+docker service ps web
+docker service ps --no-trunc web
+docker service logs --tail 100 web
+```
+
+## Scale و Update
+```bash
+docker service scale web=5
+docker service update --image nginx:stable web
+docker service update --replicas 4 web
+```
+
+## Rollback و حذف
+```bash
+docker service rollback web
+docker service rm web
+```
+
+Service یک Desired State است؛ Taskها نمونه‌های اجرایی آن هستند. برای بررسی خطای زمان‌بندی، `docker service ps --no-trunc SERVICE` کاربردی است.
