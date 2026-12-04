@@ -1,0 +1,24 @@
+# docker image history
+
+نمایش تاریخچه لایه‌های یک Image، شامل دستور ایجادکننده لایه و اندازه تقریبی آن.
+
+## Syntax
+```bash
+docker image history [OPTIONS] IMAGE
+```
+
+## گزینه‌ها
+- `-H, --human`: اندازه و زمان خوانا (پیش‌فرض).
+- `--no-trunc`: نمایش کامل اطلاعات.
+- `-q, --quiet`: فقط شناسه لایه‌ها.
+- `--format`: قالب‌بندی با Go template.
+
+## مثال
+```bash
+docker image history nginx:latest
+docker image history --no-trunc myapp:1.0
+docker image history --format '{{.CreatedBy}}' myapp:1.0
+docker image history -q myapp:1.0
+```
+
+History لایه‌های Image را نشان می‌دهد، نه تاریخچه اجرای Container. ممکن است چند دستور Dockerfile در یک لایه ادغام شوند.
