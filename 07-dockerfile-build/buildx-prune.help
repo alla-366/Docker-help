@@ -1,0 +1,28 @@
+دستور docker buildx prune
+
+کاربرد:
+پاک‌سازی Build Cache مربوط به Builder انتخاب‌شده در Buildx.
+
+ساختار:
+docker buildx prune [OPTIONS]
+
+گزینه‌های مهم:
+-a, --all
+    پاک‌سازی گسترده‌تر Cacheهای بلااستفاده.
+-f, --force
+    اجرا بدون تأیید.
+--filter
+    فیلترکردن Cache.
+--keep-storage
+    تعیین میزان Cache که باید نگه داشته شود.
+--builder
+    انتخاب Builder موردنظر در نسخه‌هایی که این گزینه را پشتیبانی می‌کنند.
+
+مثال:
+docker buildx prune
+docker buildx prune --all
+docker buildx prune --filter "until=24h"
+docker buildx prune --keep-storage 5GB
+
+نکته:
+این دستور Cache مربوط به Builder انتخاب‌شده را هدف می‌گیرد؛ با docker image prune که Imageهای محلی بلااستفاده را حذف می‌کند متفاوت است.
