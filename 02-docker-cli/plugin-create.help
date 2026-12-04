@@ -1,0 +1,17 @@
+# docker plugin create
+
+ساخت Docker Plugin از یک Root Filesystem و فایل config.json. این دستور برای توسعه‌دهندگان Plugin است و با نصب Plugin آماده تفاوت دارد.
+
+## Syntax
+```bash
+docker plugin create [OPTIONS] PLUGIN PLUGIN-DIR
+```
+
+## مثال
+```bash
+docker plugin create example/plugin:dev ./plugin-rootfs
+docker plugin ls
+docker plugin inspect example/plugin:dev
+```
+
+پوشه Plugin باید ساختار و فایل پیکربندی موردنیاز Docker Plugin API را داشته باشد. این دستور برای ساخت Image معمولی کاربرد ندارد.
