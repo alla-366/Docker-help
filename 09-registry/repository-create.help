@@ -1,0 +1,49 @@
+ساخت Repository در Docker Hub
+==============================
+
+Repository در Docker Hub محل نگهداری نسخه‌ها و Tagهای یک Image است.
+ساخت Repository با ساخت Image فرق دارد:
+- Image را با Dockerfile و دستور docker build می‌سازیم.
+- Repository را در Docker Hub ایجاد می‌کنیم یا هنگام Push ممکن است به‌صورت خودکار ایجاد شود.
+- دستور docker push، Image را به Repository ارسال می‌کند.
+
+روش ساخت از طریق وب‌سایت
+-----------------------
+1. وارد https://hub.docker.com شوید.
+2. از بخش My Hub وارد Repositories شوید.
+3. گزینه Create repository را انتخاب کنید.
+4. Namespace را انتخاب کنید؛ معمولاً نام کاربری یا سازمان شماست.
+5. نام Repository را وارد کنید.
+6. توضیح کوتاه و سطح دسترسی Public یا Private را انتخاب کنید.
+7. روی Create بزنید.
+
+قوانین نام‌گذاری
+----------------
+- نام باید در همان Namespace یکتا باشد.
+- فقط حروف کوچک انگلیسی، عدد، خط تیره (-) و زیرخط (_) مجاز است.
+- نام Repository پس از ایجاد قابل تغییر نیست.
+- Namespace/Repository یک آدرس کامل مانند parabuzzle/cranperator است.
+
+مثال این پروژه
+--------------
+Namespace: parabuzzle
+Repository: cranperator
+نام کامل Image:
+parabuzzle/cranperator:latest
+
+نکته مهم درباره ساخت خودکار
+---------------------------
+در Docker Hub لازم نیست همیشه Repository را از قبل بسازید؛ Push به یک Repository جدید در Namespace خودتان می‌تواند باعث ایجاد خودکار آن با تنظیمات پیش‌فرض حریم خصوصی شود.
+بااین‌حال، اگر می‌خواهید قبل از اولین Push سطح دسترسی و توضیحات را مشخص کنید، Repository را ابتدا از رابط وب بسازید.
+
+نکات
+----
+- برای Push کردن باید با حسابی وارد شوید که اجازه نوشتن در Namespace مقصد را دارد.
+- Public یعنی دیگران می‌توانند Image را Pull کنند.
+- Private یعنی فقط شما و افراد دارای مجوز به آن دسترسی دارند.
+- ساخت Repository به‌تنهایی Image تولید یا آپلود نمی‌کند؛ برای آپلود از docker push استفاده می‌شود.
+
+منابع رسمی
+----------
+https://docs.docker.com/docker-hub/repos/create/
+https://docs.docker.com/learn/content/share-your-image-on-docker-hub/
