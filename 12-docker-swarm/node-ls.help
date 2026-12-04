@@ -1,0 +1,22 @@
+دستور docker node ls
+
+کاربرد:
+نمایش Nodeهای عضو یک Docker Swarm. این دستور باید روی Manager اجرا شود.
+
+ساختار:
+docker node ls [OPTIONS]
+
+گزینه‌های مهم:
+-q, --quiet        نمایش فقط Node ID
+-f, --filter       فیلترکردن خروجی
+--format           قالب‌بندی خروجی
+--no-trunc         نمایش شناسه کامل
+
+مثال:
+docker node ls
+docker node ls -q
+docker node ls --filter role=worker
+docker node ls --filter availability=active
+
+نکته:
+برای مشاهده جزئیات یک Node از docker node inspect استفاده کنید. روی Worker معمولاً امکان اجرای docker node ls وجود ندارد.
