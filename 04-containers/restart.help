@@ -1,0 +1,27 @@
+دستور docker restart
+
+کاربرد:
+راه‌اندازی مجدد یک یا چند کانتینر موجود. Docker ابتدا کانتینر را متوقف می‌کند و سپس دوباره آن را اجرا می‌کند.
+
+ساختار:
+docker restart [OPTIONS] CONTAINER [CONTAINER...]
+
+گزینه‌های مهم:
+-t, --timeout SECONDS
+    مدت‌زمان انتظار برای توقف تمیز کانتینر پیش از توقف اجباری. مقدار پیش‌فرض به تنظیمات Docker وابسته است.
+
+مثال:
+docker restart web
+docker restart container_id
+docker restart web db
+docker restart -t 30 web
+
+دستور معادل:
+docker container restart web
+
+نکته‌ها:
+- restart کانتینر جدیدی نمی‌سازد و کانتینر موجود را حذف نمی‌کند.
+- تنظیمات کانتینر و داده‌های ذخیره‌شده در Volumeها با Restart عادی حذف نمی‌شوند.
+- اگر کانتینر وجود نداشته باشد، ابتدا باید آن را با docker run یا روش مناسب دیگری ایجاد کنید.
+- برای شروع کانتینر متوقف‌شده بدون Restart کردن کانتینر در حال اجرا، از docker start استفاده کنید.
+- restart با بازسازی کانتینر پس از تغییر فایل Compose یا Image یکسان نیست.
