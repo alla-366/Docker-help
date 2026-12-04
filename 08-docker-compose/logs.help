@@ -1,0 +1,36 @@
+دستور docker compose logs
+
+کاربرد:
+نمایش لاگ سرویس‌های یک پروژه Compose. امکان مشاهده لاگ یک سرویس یا چند سرویس به‌صورت هم‌زمان وجود دارد.
+
+ساختار:
+docker compose logs [OPTIONS] [SERVICE...]
+
+گزینه‌های مهم:
+-f, --follow
+    دنبال‌کردن پیوسته لاگ‌های جدید.
+--tail N
+    نمایش N خط آخر هر سرویس.
+-t, --timestamps
+    افزودن Timestamp.
+--since TIME
+    نمایش لاگ‌ها از زمان مشخص یا بازه نسبی.
+--until TIME
+    نمایش لاگ‌ها تا زمان مشخص.
+--no-color
+    غیرفعال‌کردن رنگ‌ها.
+--no-log-prefix
+    حذف پیشوند نام سرویس و کانتینر.
+--index N
+    انتخاب شماره مشخصی از Containerهای یک سرویس، در صورت وجود چند Replica.
+
+مثال:
+docker compose logs
+docker compose logs web
+docker compose logs -f
+docker compose logs --tail 100 web
+docker compose logs --since 20m web db
+docker compose logs -f --tail 50 --no-color
+
+نکته:
+برای لاگ یک کانتینر مستقل از docker logs استفاده کنید. برای دنبال‌کردن لاگ‌ها، Ctrl+C فقط نمایش را متوقف می‌کند و سرویس را خاموش نمی‌کند.
