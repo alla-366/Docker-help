@@ -1,0 +1,16 @@
+# docker context inspect
+
+نمایش جزئیات Docker Context؛ مانند Docker endpoint و تنظیمات اتصال به Engine.
+
+ساختار:
+docker context inspect [OPTIONS] CONTEXT [CONTEXT...]
+
+گزینه:
+-f, --format FORMAT    قالب‌بندی خروجی با قالب Go.
+
+مثال:
+docker context inspect default
+docker context inspect -f '{{.Endpoints.docker.Host}}' default
+
+نکته:
+Context فعال را با docker context show و فهرست Contextها را با docker context ls ببینید. اطلاعات Endpoint ممکن است جزئیات زیرساختی حساس داشته باشد.
