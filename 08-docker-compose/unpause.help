@@ -1,0 +1,14 @@
+# docker compose unpause
+
+ادامه‌دادن Processهای سرویس‌های پروژه Compose که با docker compose pause موقتاً Freeze شده‌اند.
+
+ساختار:
+docker compose unpause [SERVICE...]
+
+مثال:
+docker compose unpause
+docker compose unpause web
+docker compose unpause web db
+
+نکته:
+برای شروع کانتینرهای متوقف‌شده از docker compose start استفاده کنید؛ unpause جایگزین start نیست.
