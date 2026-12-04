@@ -1,0 +1,27 @@
+دستور docker compose restart
+
+کاربرد:
+راه‌اندازی مجدد کانتینرهای سرویس‌های یک پروژه Docker Compose، بدون ساخت مجدد آن‌ها.
+
+ساختار:
+docker compose restart [OPTIONS] [SERVICE...]
+
+گزینه‌های مهم:
+-t, --timeout SECONDS
+    مدت‌زمان انتظار برای توقف تمیز کانتینر پیش از توقف اجباری.
+
+آرگومان:
+SERVICE
+    نام سرویس یا سرویس‌هایی که باید Restart شوند. اگر مشخص نشود، سرویس‌های پروژه Restart می‌شوند.
+
+مثال:
+docker compose restart
+docker compose restart web
+docker compose restart web db
+docker compose restart -t 30 web
+
+نکته‌ها:
+- این دستور کانتینرهای موجود را Restart می‌کند؛ آن‌ها را از نو نمی‌سازد.
+- تغییرات جدید فایل compose.yaml یا تغییرات Image با restart اعمال نمی‌شوند؛ برای اعمال تغییرات پیکربندی از docker compose up -d استفاده کنید.
+- برای Restart کردن یک کانتینر مستقل از docker restart استفاده کنید.
+- برای مشاهده وضعیت سرویس‌ها پس از Restart از docker compose ps استفاده کنید.
