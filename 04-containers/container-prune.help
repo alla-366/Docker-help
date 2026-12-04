@@ -1,0 +1,23 @@
+دستور docker container prune
+
+کاربرد:
+حذف تمام کانتینرهای متوقف‌شده.
+
+ساختار:
+docker container prune [OPTIONS]
+
+گزینه‌های مهم:
+-f, --force
+    حذف بدون درخواست تأیید.
+--filter
+    فیلتر بر اساس معیارهای پشتیبانی‌شده، مانند زمان ایجاد.
+
+مثال:
+docker container prune
+docker container prune -f
+docker container prune --filter "until=24h"
+
+نکته:
+- کانتینرهای در حال اجرا حذف نمی‌شوند.
+- حذف کانتینر به معنی حذف خودکار داده‌های داخل Volumeهای متصل نیست.
+- قبل از پاک‌سازی، فهرست کانتینرها را با docker ps -a بررسی کنید.
