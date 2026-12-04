@@ -1,0 +1,23 @@
+# docker stack config
+
+نمایش پیکربندی نهایی Stack پس از Merge فایل‌ها و اعمال متغیرهای محیطی؛ برای بررسی فایل پیش از Deploy کاربرد دارد.
+
+## Syntax
+```bash
+docker stack config [OPTIONS]
+```
+
+## گزینه‌های مهم
+- `-c, --compose-file FILE`: تعیین فایل Compose/Stack؛ قابل تکرار برای Merge چند فایل.
+
+## مثال
+```bash
+docker stack config -c compose.yaml
+docker stack config -c compose.yaml -c compose.prod.yaml
+```
+
+## نکات
+- این دستور Config نهایی را چاپ می‌کند و چیزی Deploy نمی‌کند.
+- برای Deploy از `docker stack deploy -c compose.yaml mystack` استفاده می‌شود.
+- خروجی ممکن است مقدار متغیرهای حساس را آشکار کند؛ در Log یا مخزن عمومی منتشر نکنید.
+- سازگاری فیلدهای Compose با `docker stack deploy` با Compose Plugin محلی یکسان نیست؛ فیلدهای پشتیبانی‌نشده را بررسی کنید.
