@@ -1,0 +1,49 @@
+# docker service create: Network و Constraint
+
+ساخت Service با تنظیم شبکه و محدودکردن محل اجرای Taskها.
+
+## Syntax
+```bash
+docker service create [OPTIONS] IMAGE [COMMAND] [ARG...]
+```
+
+## Network
+```bash
+docker network create --driver overlay app-net
+docker service create --name api --network app-net --replicas 3 nginx
+```
+اتصال چند Network:
+```bash
+docker service create --name api --network frontend --network backend nginx
+```
+Endpoint Mode:
+```bash
+docker service create --name api --network app-net --endpoint-mode vip nginx
+docker service create --name api-dns --network app-net --endpoint-mode dnsrr nginx
+```
+
+## Constraint
+ابتدا روی Node Label تعریف کنید:
+```bash
+docker node update --label-add region=iran worker-1
+docker node update --label-add disk=ssd worker-2
+```
+سپس Service را محدود کنید:
+```bash
+docker service create --name web \
+  --constraint 'node.labels.region==iran' \
+  --constraint 'node.labels.disk==ssd' \
+  --replicas 2 nginx
+```
+
+## عملگرها و مثال‌ها
+- `==`: برابری.
+- `!=`: نابرابری.
+- چند Constraint با هم به‌صورت AND ارزیابی می‌شوند.
+```bash
+--constraint 'node.role==worker'
+--constraint 'node.hostname!=node-3'
+--constraint 'node.labels.zone==east'
+```
+
+Labelهای Node را با Labelهای Container اشتباه نگیرید. اگر هیچ Nodeای شرط‌ها را برآورده نکند، Taskها Pending می‌مانند.
