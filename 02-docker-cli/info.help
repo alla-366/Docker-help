@@ -1,0 +1,18 @@
+# دستور docker info
+
+نمایش اطلاعات کلی Docker Engine؛ از جمله نسخه، تعداد کانتینرها و Imageها، Storage Driver و تنظیمات محیط.
+
+## ساختار
+```bash
+docker info [OPTIONS]
+```
+
+## مثال‌ها
+```bash
+docker info
+docker info --format '{{.ServerVersion}}'
+```
+
+## نکات
+- این دستور نمای کلی‌تری از Engine نسبت به `docker version` ارائه می‌کند.
+- اجرای آن به دسترسی به Docker daemon نیاز دارد.
