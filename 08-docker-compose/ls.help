@@ -1,0 +1,21 @@
+دستور docker compose ls
+
+کاربرد:
+نمایش پروژه‌های Compose شناخته‌شده در Docker، همراه با وضعیت کلی آن‌ها.
+
+ساختار:
+docker compose ls [OPTIONS]
+
+گزینه‌های مهم:
+-a, --all          نمایش همه پروژه‌ها، از جمله پروژه‌های متوقف‌شده
+-q, --quiet        نمایش فقط نام پروژه‌ها
+--filter           فیلترکردن خروجی
+--format           قالب‌بندی خروجی
+
+مثال:
+docker compose ls
+docker compose ls --all
+docker compose ls --format json
+
+نکته:
+docker compose ls پروژه‌های Compose را نمایش می‌دهد؛ docker stack ls برای Stackهای Docker Swarm است.
