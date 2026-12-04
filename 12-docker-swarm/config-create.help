@@ -1,0 +1,26 @@
+# docker config create
+
+ساخت Docker Swarm Config از فایل یا ورودی استاندارد. Config برای داده‌های غیرمحرمانه پیکربندی است؛ برای Password و Token از Secret استفاده کنید.
+
+## Syntax
+```bash
+docker config create [OPTIONS] CONFIG file|-
+```
+
+## گزینه
+- `--label`: افزودن Metadata.
+
+## مثال
+```bash
+docker config create nginx-conf ./nginx.conf
+echo 'worker_processes auto;' | docker config create nginx-workers -
+docker config ls
+docker config inspect nginx-conf
+```
+
+## استفاده در Service
+```bash
+docker service create --name web --config source=nginx-conf,target=/etc/nginx/nginx.conf nginx
+```
+
+Configهای Swarm تغییرناپذیرند؛ برای تغییر محتوا Config جدید بسازید و Service را به‌روزرسانی کنید. داده محرمانه را در Config قرار ندهید.
