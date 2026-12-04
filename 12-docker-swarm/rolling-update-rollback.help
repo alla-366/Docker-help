@@ -1,0 +1,62 @@
+# Rolling Update و Rollback در Docker Swarm
+
+Swarm می‌تواند Taskهای یک Service را مرحله‌ای جایگزین کند تا همه Replicaها هم‌زمان متوقف نشوند.
+
+## گزینه‌های Update
+- `--update-parallelism N`: تعداد Taskهای هم‌زمان؛ مقدار 0 یعنی همه Taskها هم‌زمان.
+- `--update-delay DURATION`: فاصله بین گروه‌های Update.
+- `--update-failure-action`: رفتار شکست؛ `pause`، `continue` یا `rollback`.
+- `--update-monitor DURATION`: مدت پایش پس از Update هر Task.
+- `--update-max-failure-ratio FLOAT`: نسبت شکست قابل قبول.
+- `--update-order`: ترتیب `stop-first` یا `start-first`.
+
+## نمونه Rolling Update
+```bash
+docker service update \
+  --image nginx:1.27 \
+  --update-parallelism 1 \
+  --update-delay 10s \
+  --update-monitor 30s \
+  --update-failure-action rollback \
+  --update-max-failure-ratio 0.1 \
+  --update-order start-first \
+  web
+```
+
+## گزینه‌های Rollback
+- `--rollback-parallelism N`: تعداد Taskهای هم‌زمان در Rollback.
+- `--rollback-delay DURATION`: فاصله بین گروه‌ها.
+- `--rollback-failure-action`: `pause` یا `continue`.
+- `--rollback-monitor DURATION`: مدت پایش پس از بازگشت.
+- `--rollback-max-failure-ratio FLOAT`: نسبت شکست قابل قبول.
+- `--rollback-order`: `stop-first` یا `start-first`.
+
+## نمونه تنظیم Rollback
+```bash
+docker service update \
+  --image nginx:1.26 \
+  --update-failure-action rollback \
+  --rollback-parallelism 1 \
+  --rollback-delay 5s \
+  --rollback-monitor 20s \
+  --rollback-failure-action pause \
+  --rollback-max-failure-ratio 0.1 \
+  --rollback-order stop-first \
+  web
+```
+
+## Rollback دستی
+```bash
+docker service rollback web
+# معادل:
+docker service update --rollback web
+```
+
+## پایش
+```bash
+docker service ps web
+docker service inspect --pretty web
+docker service logs web
+```
+
+Update تنظیمات Service را به نسخه جدید می‌برد؛ Rollback به تنظیمات قبلی Service بازمی‌گردد، نه لزوماً داده‌های برنامه یا تغییرات بیرونی مثل Schema دیتابیس. `start-first` ممکن است به ظرفیت اضافه نیاز داشته باشد و با محدودیت پورت Host یا منابع برخورد کند.
