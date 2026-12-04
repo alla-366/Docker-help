@@ -1,0 +1,20 @@
+# دستور docker version
+
+نمایش نسخه و اطلاعات نسخه Docker Client و Docker Server (Engine).
+
+## ساختار
+```bash
+docker version [OPTIONS]
+```
+
+## مثال‌ها
+```bash
+docker version
+docker version --format '{{.Client.Version}}'
+docker --version
+```
+
+## نکات
+- بخش Client مربوط به Docker CLI و بخش Server مربوط به Docker Engine است.
+- اگر اطلاعات Server نمایش داده نشود، ممکن است Docker daemon در دسترس نباشد.
+- `docker --version` خروجی خلاصه‌تری از نسخه CLI می‌دهد.
