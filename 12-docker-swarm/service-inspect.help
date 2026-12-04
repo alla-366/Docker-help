@@ -1,0 +1,22 @@
+دستور docker service inspect
+
+کاربرد:
+نمایش جزئیات Service در Docker Swarm؛ مانند Image، تعداد Replicaها، تنظیمات شبکه، محدودیت منابع و سیاست Restart.
+
+ساختار:
+docker service inspect [OPTIONS] SERVICE [SERVICE...]
+
+گزینه‌های مهم:
+-f, --format FORMAT
+    قالب‌بندی خروجی با قالب Go.
+--pretty
+    نمایش خروجی خواناتر و خلاصه‌تر.
+
+مثال:
+docker service inspect web
+docker service inspect --pretty web
+docker service inspect -f '{{.Spec.Mode.Replicated.Replicas}}' web
+docker service inspect -f '{{json .Spec.TaskTemplate.ContainerSpec}}' web
+
+نکته:
+این دستور روی Manager اجرا می‌شود. برای دیدن Taskها و وضعیت اجرای آن‌ها از docker service ps استفاده کنید.
