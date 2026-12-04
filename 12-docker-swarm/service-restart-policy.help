@@ -1,0 +1,53 @@
+# Restart Policy و --restart-delay در Docker Swarm
+
+Restart Policy مشخص می‌کند Swarm در چه شرایطی Task ناموفق را دوباره اجرا کند و بین تلاش‌ها چه فاصله‌ای قرار دهد.
+
+## گزینه‌های docker service create و docker service update
+- `--restart-condition`: شرط Restart؛ `none`، `on-failure` یا `any`. پیش‌فرض `any`.
+- `--restart-delay DURATION`: فاصله بین تلاش‌های Restart؛ واحدهای ns، us، ms، s، m و h پذیرفته می‌شوند. پیش‌فرض 5s.
+- `--restart-max-attempts N`: حداکثر تعداد تلاش مجدد.
+- `--restart-window DURATION`: بازه زمانی ارزیابی تلاش‌های Restart.
+
+## مثال ساخت Service
+```bash
+docker service create --name api \
+  --restart-condition on-failure \
+  --restart-delay 10s \
+  --restart-max-attempts 5 \
+  --restart-window 120s \
+  nginx:alpine
+```
+
+## تغییر Policy سرویس موجود
+```bash
+docker service update \
+  --restart-condition any \
+  --restart-delay 15s \
+  --restart-max-attempts 4 \
+  --restart-window 2m \
+  api
+```
+
+## در Stack YAML
+```yaml
+services:
+  api:
+    image: example/api:1.0
+    deploy:
+      restart_policy:
+        condition: on-failure
+        delay: 10s
+        max_attempts: 5
+        window: 120s
+```
+
+## تفاوت Restart Policy و Update Policy
+- Restart Policy برای Taskهایی است که در حین اجرا متوقف یا ناموفق می‌شوند.
+- Update Policy رفتار جایگزینی Taskها هنگام انتشار نسخه/تنظیمات جدید را کنترل می‌کند.
+- `--restart-delay` با `--update-delay` یکی نیست.
+
+## بررسی
+```bash
+docker service inspect --pretty api
+docker service ps --no-trunc api
+```
