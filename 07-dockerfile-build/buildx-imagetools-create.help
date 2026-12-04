@@ -1,0 +1,21 @@
+# docker buildx imagetools create
+
+ساخت یا ترکیب یک Manifest List/OCI Image Index از Imageهای موجود در Registry.
+
+## Syntax
+```bash
+docker buildx imagetools create [OPTIONS] [SOURCE...]
+```
+
+## گزینه‌های مهم
+- `-t, --tag`: تعیین Tag مقصد.
+- `--append`: افزودن به Manifest List موجود به‌جای جایگزینی آن.
+- `--dry-run`: نمایش عملیات بدون Push، در نسخه‌های پشتیبان.
+
+## مثال
+```bash
+docker buildx imagetools create -t myuser/app:1.0 myuser/app:1.0-amd64 myuser/app:1.0-arm64
+docker buildx imagetools inspect myuser/app:1.0
+```
+
+این دستور با Manifestهای موجود در Registry کار می‌کند. برای Build و انتشار مستقیم چند معماری از `docker buildx build --platform linux/amd64,linux/arm64 --push` استفاده می‌شود.
