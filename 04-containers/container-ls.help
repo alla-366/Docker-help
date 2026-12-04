@@ -1,0 +1,27 @@
+# دستور docker container ls
+
+نمایش فهرست کانتینرهای در حال اجرا. این دستور شکل صریح‌تر و مدیریتی `docker ps` است.
+
+## ساختار
+```bash
+docker container ls [OPTIONS]
+```
+
+## مثال‌ها
+```bash
+docker container ls
+docker container ls --no-trunc
+docker container ls --filter status=running
+docker container ls --format "table {{.ID}}\t{{.Names}}\t{{.Status}}"
+```
+
+## گزینه‌های پرکاربرد
+- `-a` یا `--all`: نمایش همه کانتینرها، حتی متوقف‌شده‌ها.
+- `-q` یا `--quiet`: نمایش فقط شناسه‌ها.
+- `-l` یا `--latest`: نمایش آخرین کانتینر ایجادشده.
+- `-n N`: نمایش N کانتینر آخر ایجادشده.
+- `-s` یا `--size`: نمایش اندازه لایه نوشتنی کانتینر.
+- `--filter`: فیلترکردن نتایج.
+- `--format`: قالب‌بندی خروجی.
+
+بدون گزینه `-a`، کانتینرهای متوقف‌شده نمایش داده نمی‌شوند.
