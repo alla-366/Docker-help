@@ -1,0 +1,21 @@
+دستور docker network prune
+
+کاربرد:
+حذف شبکه‌های سفارشی بلااستفاده؛ شبکه‌هایی که هیچ کانتینری به آن‌ها متصل نیست.
+
+ساختار:
+docker network prune [OPTIONS]
+
+گزینه‌های مهم:
+-f, --force
+    حذف بدون تأیید.
+--filter
+    فیلترکردن بر اساس معیارهای پشتیبانی‌شده، مانند until و label.
+
+مثال:
+docker network prune
+docker network prune -f
+docker network prune --filter "until=24h"
+
+نکته:
+شبکه‌های پیش‌فرض bridge، host و none به‌عنوان شبکه‌های پیش‌فرض سیستم حذف نمی‌شوند. قبل از پاک‌سازی، اتصال سرویس‌ها و کانتینرها را بررسی کنید.
