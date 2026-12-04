@@ -1,0 +1,33 @@
+# docker compose up
+
+ساخت و اجرای Serviceهای تعریف‌شده در Compose File.
+
+## Syntax
+```bash
+docker compose up [OPTIONS] [SERVICE...]
+```
+
+## گزینه‌های مهم
+- `-d, --detach`: اجرا در پس‌زمینه.
+- `--build`: Build Imageها پیش از اجرا.
+- `--no-build`: عدم Build.
+- `--force-recreate`: ساخت مجدد Containerها.
+- `--no-recreate`: جلوگیری از ساخت مجدد Containerهای موجود.
+- `--remove-orphans`: حذف Containerهای Serviceهای حذف‌شده از فایل.
+- `--scale SERVICE=N`: تعیین تعداد Instance.
+- `--pull POLICY`: سیاست دریافت Image.
+- `-f FILE`: تعیین Compose File.
+- `-p NAME`: تعیین نام Project.
+- `--wait`: انتظار برای Running/Healthy شدن سرویس‌ها در نسخه‌های پشتیبان.
+
+## مثال
+```bash
+docker compose up -d
+docker compose up -d --build
+docker compose up -d web db
+docker compose up -d --scale worker=3
+docker compose up -d --force-recreate
+docker compose -f compose.yaml -f compose.prod.yaml up -d
+```
+
+`up` وضعیت فایل را اعمال می‌کند و ممکن است Containerها را ایجاد یا مجدداً ایجاد کند. برای اعمال تغییرات از `restart` به‌تنهایی استفاده نکنید.
