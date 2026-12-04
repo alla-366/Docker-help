@@ -1,0 +1,23 @@
+# docker context create
+
+ساخت Docker Context برای تعریف Endpoint اتصال به Docker Daemon.
+
+## Syntax
+```bash
+docker context create [OPTIONS] CONTEXT
+```
+
+## گزینه‌ها
+- `--docker`: تنظیمات Endpoint مربوط به Docker Engine.
+- `--description`: توضیح Context.
+- `--default-stack-orchestrator`: Orchestrator پیش‌فرض برای Stack، در نسخه‌های پشتیبان.
+
+## مثال
+```bash
+docker context create staging --docker host=ssh://user@server
+docker context ls
+docker context use staging
+docker context inspect staging
+```
+
+پیش از اجرای دستورات مدیریتی Context فعال را بررسی کنید تا ناخواسته روی Host اشتباه تغییر ایجاد نشود.
