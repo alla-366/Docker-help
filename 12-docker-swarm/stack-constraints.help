@@ -1,0 +1,31 @@
+# Constraint در Docker Stack / Compose File
+
+در فایل Stack که با `docker stack deploy` اجرا می‌شود، Constraint در `deploy.placement.constraints` تعریف می‌شود.
+
+## مثال
+```yaml
+services:
+  web:
+    image: nginx:alpine
+    deploy:
+      replicas: 3
+      placement:
+        constraints:
+          - node.role == worker
+          - node.labels.region == iran
+          - node.labels.disk != hdd
+```
+
+## افزودن Label روی Node
+```bash
+docker node update --label-add region=iran worker-1
+docker node update --label-add disk=ssd worker-1
+```
+
+## Deploy
+```bash
+docker stack deploy -c compose.yaml mystack
+docker service ps mystack_web
+```
+
+همه Constraintها باید هم‌زمان برقرار باشند. اگر Node واجد شرایط وجود نداشته باشد، Replicaها Pending می‌مانند. رفتار `deploy` در `docker compose up` محلی لزوماً معادل Swarm Stack نیست.
