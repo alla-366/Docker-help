@@ -1,0 +1,19 @@
+# docker network disconnect
+
+قطع اتصال یک Container از یک Network.
+
+## Syntax
+```bash
+docker network disconnect [OPTIONS] NETWORK CONTAINER
+```
+
+## گزینه
+- `-f, --force`: قطع اتصال اجباری.
+
+## مثال
+```bash
+docker network disconnect backend app
+docker network disconnect --force backend app
+```
+
+این دستور Container را حذف یا متوقف نمی‌کند؛ فقط اتصال آن به Network مشخص‌شده را قطع می‌کند.
