@@ -1,0 +1,16 @@
+# docker plugin inspect
+
+نمایش جزئیات Plugin نصب‌شده Docker.
+
+ساختار:
+docker plugin inspect [OPTIONS] PLUGIN [PLUGIN...]
+
+گزینه:
+-f, --format FORMAT    قالب‌بندی خروجی با قالب Go.
+
+مثال:
+docker plugin inspect PLUGIN_NAME
+docker plugin inspect -f '{{.Enabled}}' PLUGIN_NAME
+
+نکته:
+نام Plugin را ابتدا با docker plugin ls پیدا کنید. ساختار فیلدها به Plugin و نسخه Docker وابسته است.
