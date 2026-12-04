@@ -1,0 +1,14 @@
+# راهنمای docker help
+
+نمایش راهنمای Docker و گزینه‌های دستورها.
+
+## مثال‌ها
+```bash
+docker --help
+docker help
+docker run --help
+docker container --help
+docker image --help
+```
+
+برای مشاهده گزینه‌های هر دستور، `--help` را به انتهای آن اضافه کن.
