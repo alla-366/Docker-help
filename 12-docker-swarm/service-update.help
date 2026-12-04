@@ -1,86 +1,92 @@
 # docker service update
 
-به‌روزرسانی تنظیمات Service در Docker Swarm. Swarm با Desired State جدید، Taskها را در صورت نیاز جایگزین می‌کند.
+به‌روزرسانی تنظیمات Service در Docker Swarm. این دستور روی Manager اجرا می‌شود و گزینه‌های زیادی از `docker service create` را نیز می‌پذیرد.
 
 ## Syntax
 ```bash
 docker service update [OPTIONS] SERVICE
 ```
 
-## تغییر Image و Replica
-- `--image IMAGE`: تغییر Image و Tag.
-- `--replicas N`: تعداد Replica در حالت replicated.
-- `--force`: ایجاد مجدد Taskها حتی اگر تنظیمات مؤثر تغییر نکرده باشد.
-- `--with-registry-auth`: ارسال اطلاعات احراز هویت Registry به Agentها.
+## رفتار Update
+- فقط تغییراتی که نیاز به بازسازی Task داشته باشند معمولاً Taskها را جایگزین می‌کنند.
+- تغییر صرفاً تنظیمات سیاست Update لزوماً Taskها را دوباره نمی‌سازد.
+- `--force` باعث جایگزینی Taskها حتی بدون تغییر مؤثر دیگر می‌شود؛ برای Rolling Restart کاربرد دارد.
 
 ```bash
 docker service update --image nginx:1.27 web
 docker service update --replicas 5 web
-docker service update --force web
+docker service update --force --update-parallelism 1 --update-delay 30s web
 ```
 
-## Environment و Command
-- `--env-add KEY=VALUE`: افزودن یا جایگزینی متغیر.
-- `--env-rm KEY`: حذف متغیر.
-- `--args "ARG1 ARG2"`: جایگزینی آرگومان‌های Command.
-- `--hostname NAME`: تغییر Hostname کانتینرهای Task.
-- `--label-add KEY=VALUE` و `--label-rm KEY`: مدیریت Labelهای Service.
+## گزینه‌های عمومی پرکاربرد
+- `--image IMAGE`: تغییر Image.
+- `--replicas N`: تعداد Replica.
+- `--env-add KEY=VALUE` و `--env-rm KEY`: افزودن/حذف Environment.
+- `--args`: جایگزینی آرگومان‌های Command.
+- `--entrypoint`: جایگزینی Entrypoint.
+- `--hostname`: تعیین Hostname.
+- `--label-add` و `--label-rm`: مدیریت Labelهای Service.
+- `--container-label-add` و `--container-label-rm`: مدیریت Labelهای Container Task.
+- `--constraint-add` و `--constraint-rm`: مدیریت Placement Constraint.
+- `--placement-pref-add` و `--placement-pref-rm`: مدیریت Placement Preference.
+- `--replicas-max-per-node N`: حداکثر Replica روی هر Node.
+- `--with-registry-auth`: ارسال اطلاعات احراز هویت Registry به Agentها.
+- `-d, --detach`: خروج فوری بدون انتظار برای Converge شدن Service.
+- `-q, --quiet`: مخفی‌کردن خروجی پیشرفت.
 
 ## منابع
 - `--limit-cpu VALUE`: سقف CPU.
 - `--limit-memory BYTES`: سقف RAM.
 - `--reserve-cpu VALUE`: رزرو CPU برای زمان‌بندی.
 - `--reserve-memory BYTES`: رزرو RAM.
-- `--limit-pids N`: محدودیت تعداد PIDها.
+- `--limit-pids N`: حداکثر تعداد Processها.
 
 ```bash
 docker service update --limit-cpu 1 --limit-memory 512M web
 docker service update --reserve-cpu 0.25 --reserve-memory 128M web
 ```
 
-## Network و Port
-- `--network-add NETWORK`: افزودن Network.
-- `--network-rm NETWORK`: حذف Network.
-- `--publish-add`: افزودن Port Publish.
-- `--publish-rm`: حذف Port Publish.
-- `--endpoint-mode`: انتخاب vip یا dnsrr.
+## Network، Port، Mount، Config و Secret
+- `--network-add NETWORK` و `--network-rm NETWORK`: افزودن/حذف Network.
+- `--publish-add` و `--publish-rm`: افزودن/حذف Published Port.
+- `--mount-add` و `--mount-rm TARGET`: افزودن/حذف Mount.
+- `--config-add` و `--config-rm`: افزودن/حذف Swarm Config.
+- `--secret-add` و `--secret-rm`: افزودن/حذف Secret.
 
 ```bash
 docker service update --network-add backend web
 docker service update --network-rm frontend web
 docker service update --publish-add published=8081,target=80 web
+docker service update --mount-add type=volume,source=app-data,target=/data web
+docker service update --mount-rm /data web
+docker service update --secret-add source=db-pass,target=db-pass web
 ```
 
-## Mount و Placement
-- `--mount-add`: افزودن Mount.
-- `--mount-rm`: حذف Mount.
-- `--constraint-add`: افزودن Placement Constraint.
-- `--constraint-rm`: حذف Constraint.
-- `--placement-pref-add`: افزودن Placement Preference.
-- `--placement-pref-rm`: حذف Preference.
-- `--replicas-max-per-node N`: سقف Replica روی هر Node.
+## DNS و Healthcheck
+- `--dns-add` و `--dns-rm`: افزودن/حذف DNS Server.
+- `--dns-option-add` و `--dns-option-rm`: مدیریت DNS Option.
+- `--dns-search-add` و `--dns-search-rm`: مدیریت DNS Search Domain.
+- `--health-cmd`: فرمان Healthcheck.
+- `--health-interval`: فاصله بررسی.
+- `--health-timeout`: Timeout بررسی.
+- `--health-retries`: تعداد شکست متوالی.
+- `--health-start-period`: مهلت Startup.
+- `--health-start-interval`: فاصله Probe در Start Period؛ API 1.44+.
+- `--no-healthcheck`: غیرفعال‌کردن Healthcheck تعریف‌شده در Image.
 
-```bash
-docker service update --constraint-add 'node.labels.zone==east' web
-docker service update --constraint-rm 'node.labels.zone==east' web
-docker service update --replicas-max-per-node 2 web
-```
+## Rolling Update: گزینه‌های --update-*
+این گزینه‌ها سیاست جایگزینی مرحله‌ای Taskها را کنترل می‌کنند.
 
-## Restart و Health
-- `--restart-condition`: none، on-failure یا any.
-- `--restart-delay`: فاصله پیش از Restart.
-- `--restart-max-attempts`: حداکثر تلاش مجدد.
-- `--restart-window`: بازه محاسبه تلاش‌های Restart.
-- `--health-cmd`, `--health-interval`, `--health-timeout`, `--health-retries`, `--health-start-period`: تنظیم Healthcheck در نسخه‌های پشتیبان.
+| گزینه | مفهوم | پیش‌فرض مستندشده |
+|---|---|---|
+| `--update-parallelism N` | تعداد Task هم‌زمان؛ 0 یعنی همه | 1 |
+| `--update-delay DURATION` | فاصله بین گروه‌ها | 0s |
+| `--update-failure-action ACTION` | رفتار شکست: pause، continue یا rollback | pause |
+| `--update-monitor DURATION` | مدت پایش پس از Update هر Task | 5s |
+| `--update-max-failure-ratio FLOAT` | نسبت شکست قابل قبول | 0 |
+| `--update-order ORDER` | ترتیب: stop-first یا start-first | stop-first |
 
-## Rolling Update: تمام گزینه‌های اصلی --update-*
-- `--update-parallelism N`: تعداد Taskهایی که هم‌زمان Update می‌شوند؛ صفر یعنی همه با هم.
-- `--update-delay DURATION`: فاصله بین گروه‌های Update.
-- `--update-failure-action ACTION`: رفتار شکست؛ pause، continue یا rollback.
-- `--update-monitor DURATION`: مدت پایش پس از Update هر Task.
-- `--update-max-failure-ratio FLOAT`: نسبت شکست قابل قبول پیش از اجرای Failure Action.
-- `--update-order ORDER`: ترتیب جایگزینی؛ stop-first یا start-first.
-
+مثال:
 ```bash
 docker service update \
   --image nginx:1.27 \
@@ -93,28 +99,49 @@ docker service update \
   web
 ```
 
-## Rollback: تمام گزینه‌های اصلی --rollback-*
-- `--rollback`: بازگشت به تنظیمات قبلی Service.
-- `--rollback-parallelism N`: تعداد Taskهای هم‌زمان در Rollback.
-- `--rollback-delay DURATION`: فاصله بین گروه‌های Rollback.
-- `--rollback-failure-action ACTION`: رفتار شکست Rollback؛ pause یا continue.
-- `--rollback-monitor DURATION`: مدت پایش پس از Rollback هر Task.
-- `--rollback-max-failure-ratio FLOAT`: نسبت شکست قابل قبول Rollback.
-- `--rollback-order ORDER`: ترتیب جایگزینی؛ stop-first یا start-first.
+## Rollback: گزینه‌های --rollback-*
+Rollback می‌تواند دستی یا خودکار در اثر شکست Update اجرا شود.
 
+| گزینه | مفهوم | پیش‌فرض مستندشده |
+|---|---|---|
+| `--rollback` | بازگشت به Specification قبلی | — |
+| `--rollback-parallelism N` | تعداد Task هم‌زمان؛ 0 یعنی همه | 1 |
+| `--rollback-delay DURATION` | فاصله بین گروه‌ها | 0s |
+| `--rollback-failure-action ACTION` | رفتار شکست: pause یا continue | pause |
+| `--rollback-monitor DURATION` | مدت پایش پس از Rollback هر Task | 5s |
+| `--rollback-max-failure-ratio FLOAT` | نسبت شکست قابل قبول Rollback | 0 |
+| `--rollback-order ORDER` | ترتیب: stop-first یا start-first | stop-first |
+
+Rollback دستی:
 ```bash
 docker service update --rollback web
+```
+
+Rollback با تنظیمات دلخواه:
+```bash
 docker service update \
+  --rollback \
   --rollback-parallelism 1 \
   --rollback-delay 5s \
   --rollback-monitor 20s \
   --rollback-failure-action pause \
   --rollback-max-failure-ratio 0.1 \
   --rollback-order stop-first \
-  --rollback web
+  web
 ```
 
-## پایش Update
+Rollback خودکار:
+```bash
+docker service update \
+  --image nginx:1.27 \
+  --update-failure-action rollback \
+  --update-max-failure-ratio 0.1 \
+  --rollback-parallelism 1 \
+  web
+```
+وقتی نسبت Taskهای ناموفق از حد تعیین‌شده عبور کند، Swarm می‌تواند به Specification قبل از آخرین Update برگردد. تنظیمات Rollback در عملیات خودکار و دستی اعمال می‌شوند.
+
+## پایش
 ```bash
 docker service ps web
 docker service ps --no-trunc web
@@ -123,8 +150,7 @@ docker service logs --tail 100 web
 ```
 
 ## نکات مهم
-- این دستور روی Manager اجرا می‌شود.
-- Update ممکن است Taskها را جایگزین کند؛ این کار لزوماً به‌معنی توقف کامل Service نیست.
-- start-first برای اجرای هم‌زمان Task قدیمی و جدید به ظرفیت اضافه نیاز دارد و ممکن است با پورت Host یا منابع محدود برخورد کند.
-- Rollback تنظیمات قبلی Service را برمی‌گرداند؛ داده‌های برنامه، تغییرات دیتابیس یا اثرهای بیرونی را به‌صورت خودکار برنمی‌گرداند.
-- گزینه‌های Healthcheck و بعضی امکانات به نسخه Docker Engine وابسته‌اند؛ `docker service update --help` را در Engine هدف بررسی کنید.
+- `start-first` ممکن است برای اجرای هم‌زمان Task قدیمی و جدید به ظرفیت اضافه نیاز داشته باشد و با پورت Host یا منابع محدود برخورد کند.
+- Rollback تنظیمات قبلی Service را برمی‌گرداند؛ داده‌های برنامه، تغییرات دیتابیس یا اثرهای بیرونی را خودکار برنمی‌گرداند.
+- Jobهای Swarm قابلیت Rolling Update و Rollback معمول Service را ندارند.
+- بعضی گزینه‌ها به API/نسخه Engine وابسته‌اند؛ خروجی `docker service update --help` روی Engine هدف مرجع نهایی سازگاری است.
