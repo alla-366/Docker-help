@@ -1,0 +1,34 @@
+# Availability در Docker Swarm
+
+Availability مشخص می‌کند Scheduler چگونه از Node برای اجرای Taskهای جدید استفاده کند.
+
+## Active
+Node برای Task جدید قابل انتخاب است:
+```bash
+docker node update --availability active node-1
+```
+
+## Pause
+Taskهای فعلی اجرا می‌شوند، اما Task جدید روی Node زمان‌بندی نمی‌شود:
+```bash
+docker node update --availability pause node-1
+```
+
+## Drain
+Scheduler Taskهای Service را از Node خارج می‌کند و روی Nodeهای دیگر باززمان‌بندی می‌کند:
+```bash
+docker node update --availability drain node-1
+```
+
+## مشاهده
+```bash
+docker node ls
+docker node inspect node-1
+```
+
+## تفاوت
+- Pause: Taskهای موجود باقی می‌مانند.
+- Drain: Taskهای Service از Node خارج می‌شوند.
+- Active: Node دوباره برای Taskهای جدید در دسترس است.
+
+Drain برای Maintenance کاربرد دارد؛ پیش از آن ظرفیت آزاد، Constraintها، Replicaها و Volumeهای Local را بررسی کنید.
