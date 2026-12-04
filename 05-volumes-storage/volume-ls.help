@@ -1,0 +1,26 @@
+دستور docker volume ls
+
+کاربرد:
+فهرست‌کردن Docker Volumeهای موجود.
+
+ساختار:
+docker volume ls [OPTIONS]
+
+گزینه‌های مهم:
+-q, --quiet        نمایش فقط نام Volumeها
+-f, --filter       فیلترکردن خروجی
+--format           قالب‌بندی خروجی
+
+فیلترهای رایج:
+dangling=true      Volumeهایی که به کانتینری متصل نیستند
+driver=local       فیلتر بر اساس درایور
+name=DATA          فیلتر بر اساس نام
+
+مثال:
+docker volume ls
+docker volume ls -q
+docker volume ls --filter dangling=true
+docker volume ls --filter driver=local
+
+نکته:
+حذف Volume با docker volume rm انجام می‌شود. قبل از حذف، وابستگی سرویس‌ها و داده‌های ذخیره‌شده را بررسی کنید.
