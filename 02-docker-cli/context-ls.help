@@ -1,0 +1,19 @@
+دستور docker context ls
+
+کاربرد:
+نمایش Contextهای Docker و مشخص‌کردن Context فعال. Context تعیین می‌کند Docker CLI به کدام Docker Engine متصل شود.
+
+ساختار:
+docker context ls [OPTIONS]
+
+گزینه‌های مهم:
+-q, --quiet        نمایش فقط نام Contextها
+--format           قالب‌بندی خروجی
+
+مثال:
+docker context ls
+docker context ls -q
+docker context show
+
+نکته:
+علامت ستاره (*) در خروجی معمولاً Context فعال را مشخص می‌کند. پیش از اجرای دستورهای مدیریتی، Context فعال را بررسی کنید تا ناخواسته روی سرور اشتباه عملیات انجام نشود.
