@@ -1,0 +1,189 @@
+Docker Context - راهنمای کامل
+===============================
+
+Context چیست؟
+-------------
+Docker Context مجموعه‌ای از تنظیمات اتصال Docker CLI به یک Docker Engine است.
+با Context می‌توان از یک Docker CLI به Engine محلی یا Engineهای راه دور متصل شد و بین آن‌ها جابه‌جا شد.
+
+مثال کاربردی:
+- default: اتصال به Docker Engine محلی
+- dev-server: اتصال به سرور توسعه
+- production: اتصال به سرور عملیاتی
+
+Context خودِ Container یا Image نیست؛ فقط مقصد اتصال CLI را مشخص می‌کند.
+
+مشاهده Contextها
+---------------
+docker context ls
+docker context list
+
+نمایش Context فعال:
+docker context show
+
+علامت * در خروجی ls نشان‌دهنده Context فعال است.
+
+جزئیات یک Context
+-----------------
+docker context inspect default
+docker context inspect dev-server
+
+ساخت Context
+------------
+ساخت Context با Endpoint محلی:
+docker context create local-lab --docker host=unix:///var/run/docker.sock
+
+ساخت Context برای اتصال SSH:
+docker context create dev-server --docker host=ssh://user@server.example.com
+
+ساخت Context با توضیح:
+docker context create dev-server --description "Development Docker Engine" --docker host=ssh://user@server.example.com
+
+ساخت بر اساس Context موجود:
+docker context create dev-copy --from dev-server
+
+توجه: نام کاربر و آدرس سرور در مثال‌ها فرضی هستند. برای اتصال SSH باید دسترسی SSH و مجوز کاربر روی Docker Engine مقصد از قبل تنظیم شده باشد.
+
+تغییر Context فعال
+------------------
+docker context use dev-server
+
+بازگشت به Context پیش‌فرض:
+docker context use default
+
+نمایش Context فعال:
+docker context show
+
+این تغییر در تنظیمات Docker CLI ذخیره می‌شود و در ترمینال‌های بعدی نیز اثر دارد.
+
+استفاده موقت بدون تغییر Context فعال
+------------------------------------
+برای اجرای فقط یک دستور روی Context مشخص:
+docker --context dev-server ps
+docker --context production container ls
+
+متغیر محیطی:
+Linux/macOS:
+export DOCKER_CONTEXT=dev-server
+
+PowerShell:
+$env:DOCKER_CONTEXT = "dev-server"
+
+پاک کردن Override در همان Shell:
+Linux/macOS:
+unset DOCKER_CONTEXT
+
+PowerShell:
+Remove-Item Env:DOCKER_CONTEXT
+
+نکته: DOCKER_CONTEXT می‌تواند Context انتخاب‌شده با docker context use را Override کند.
+
+به‌روزرسانی Context
+-------------------
+تغییر توضیح:
+docker context update dev-server --description "Updated development server"
+
+تغییر Endpoint:
+docker context update dev-server --docker host=ssh://user@new-server.example.com
+
+حذف Context
+-----------
+docker context rm dev-server
+
+حذف اجباری:
+docker context rm -f dev-server
+
+اگر Context فعال است، ابتدا به Context دیگری مانند default سوئیچ کنید و سپس آن را حذف کنید.
+حذف Context، Docker Engine راه دور یا Containerهای آن را حذف نمی‌کند؛ فقط تنظیم اتصال را از CLI پاک می‌کند.
+
+Export گرفتن از Context
+-----------------------
+docker context export dev-server
+
+ذخیره در فایل مشخص:
+docker context export dev-server --output dev-server.dockercontext
+
+Import کردن Context
+-------------------
+docker context import dev-server dev-server.dockercontext
+
+پس از Import:
+docker context ls
+docker context inspect dev-server
+
+فایل Exportشده را مانند اطلاعات پیکربندی حساس نگهداری کنید و آن را بدون بررسی در اختیار دیگران قرار ندهید.
+
+فلگ عمومی --context
+-------------------
+می‌توان Context را برای هر دستور Docker مشخص کرد:
+docker --context dev-server container ls
+docker --context production image ls
+docker --context default info
+
+این فلگ فقط برای همان اجرای دستور است و Context پیش‌فرض را تغییر نمی‌دهد.
+
+تمام زیر‌دستورات Context
+-----------------------
+docker context create
+ساخت Context جدید.
+
+docker context export
+خروجی گرفتن از Context در فایل یا خروجی استاندارد.
+
+docker context import
+وارد کردن Context از فایل Exportشده.
+
+docker context inspect
+نمایش جزئیات Context.
+
+docker context ls
+فهرست Contextها.
+
+docker context rm
+حذف Context.
+
+docker context show
+نمایش نام Context فعال.
+
+docker context update
+به‌روزرسانی تنظیمات Context.
+
+docker context use
+انتخاب Context پیش‌فرض.
+
+نمونه Workflow
+--------------
+1. مشاهده Contextها:
+docker context ls
+
+2. ساخت Context سرور:
+docker context create dev-server --docker host=ssh://user@server.example.com
+
+3. بررسی تنظیمات:
+docker context inspect dev-server
+
+4. انتخاب Context:
+docker context use dev-server
+
+5. بررسی اتصال و Engine:
+docker info
+docker ps
+
+6. بازگشت به سیستم محلی:
+docker context use default
+
+نکات امنیتی و عیب‌یابی
+---------------------
+- Context فقط مقصد اتصال را تعیین می‌کند؛ مجوز دسترسی را ایجاد نمی‌کند.
+- برای سرورهای راه دور، SSH یا اتصال TCP محافظت‌شده با TLS را ترجیح دهید.
+- Docker API را بدون احراز هویت و رمزنگاری روی شبکه در دسترس قرار ندهید.
+- اگر Context به سرور وصل نمی‌شود، Endpoint، DNS/IP، دسترسی SSH، کلیدها و مجوز کاربر مقصد را بررسی کنید.
+- docker context use به معنی انتقال Containerها نیست؛ فقط مقصد دستورات بعدی Docker را عوض می‌کند.
+- قبل از اجرای دستورهای مخرب مانند rm یا prune، با docker context show مطمئن شوید به Engine درست متصل هستید.
+
+منابع رسمی
+----------
+https://docs.docker.com/reference/cli/docker/context/
+https://docs.docker.com/engine/manage-resources/contexts/
+https://docs.docker.com/reference/cli/docker/context/create/
+https://docs.docker.com/reference/cli/docker/context/use/
