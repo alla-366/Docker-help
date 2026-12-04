@@ -1,0 +1,21 @@
+دستور docker service ls
+
+کاربرد:
+فهرست‌کردن سرویس‌های تعریف‌شده در Docker Swarm. اجرای آن به دسترسی به یک Swarm Manager نیاز دارد.
+
+ساختار:
+docker service ls [OPTIONS]
+
+گزینه‌های مهم:
+-q, --quiet        نمایش فقط Service ID
+-f, --filter       فیلترکردن خروجی
+--format           قالب‌بندی خروجی
+--no-trunc         نمایش شناسه کامل
+
+مثال:
+docker service ls
+docker service ls -q
+docker service ls --filter mode=replicated
+
+نکته:
+این دستور سرویس‌های Swarm را نشان می‌دهد، نه کانتینرهای مستقل. برای مشاهده Taskها و جزئیات سرویس از docker service ps و docker service inspect استفاده کنید.
