@@ -1,0 +1,38 @@
+دستور docker exec
+
+کاربرد:
+اجرای یک فرمان جدید داخل کانتینر در حال اجرا. این دستور Process اصلی کانتینر را جایگزین نمی‌کند و برای عیب‌یابی، اجرای ابزارها و کارهای مدیریتی موقت مناسب است.
+
+ساختار:
+docker exec [OPTIONS] CONTAINER COMMAND [ARG...]
+
+گزینه‌های مهم:
+-d, --detach
+    اجرای فرمان در پس‌زمینه.
+-i, --interactive
+    باز نگه‌داشتن STDIN.
+-t, --tty
+    اختصاص TTY؛ معمولاً همراه -i برای Shell تعاملی استفاده می‌شود.
+-u, --user
+    اجرای فرمان با کاربر مشخص.
+-w, --workdir
+    تعیین مسیر کاری داخل کانتینر.
+-e, --env
+    تنظیم متغیر محیطی برای Process جدید.
+--privileged
+    اجرای Process با دسترسی‌های گسترده‌تر؛ فقط در صورت نیاز واقعی استفاده شود.
+
+مثال:
+docker exec web ls /
+docker exec -it web sh
+docker exec -it web bash
+docker exec -u root -it web sh
+docker exec -w /app web pwd
+docker exec -e APP_ENV=debug web printenv APP_ENV
+
+نکته‌ها:
+- کانتینر باید در حال اجرا باشد.
+- همه Imageها Bash ندارند؛ در Imageهای کوچک مانند Alpine معمولاً از sh استفاده کنید.
+- خروج از Shell با exit، فقط Process ایجادشده توسط exec را پایان می‌دهد و کانتینر را متوقف نمی‌کند.
+- تغییرات فایل‌سیستم که داخل لایه قابل‌نوشتن کانتینر ایجاد می‌شوند ممکن است با حذف و ساخت مجدد کانتینر از بین بروند؛ داده پایدار را در Volume نگه دارید.
+- برای اجرای فرمان در سرویس Compose از docker compose exec استفاده کنید.
