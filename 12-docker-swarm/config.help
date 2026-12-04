@@ -1,0 +1,19 @@
+# docker config
+
+مدیریت Configهای Docker Swarm. Config برای داده‌های غیرمحرمانه پیکربندی Service است؛ برای اطلاعات حساس از Secret استفاده کنید.
+
+## Subcommands
+- `docker config create`: ساخت Config از فایل یا stdin.
+- `docker config ls`: فهرست Configها.
+- `docker config inspect`: مشاهده Metadata و مشخصات Config.
+- `docker config rm`: حذف Config.
+
+## مثال
+```bash
+docker config create app-config ./app.conf
+docker config ls
+docker config inspect app-config
+docker config rm app-config
+```
+
+Config باید پیش از حذف از Serviceهای وابسته جدا شود. Configهای Swarm تغییرناپذیرند؛ برای تغییر محتوا Config جدید بسازید.
