@@ -1,0 +1,30 @@
+# docker update
+
+به‌روزرسانی محدودیت‌های منابع و تنظیمات Restart یک کانتینر موجود، بدون ساخت مجدد آن.
+
+ساختار:
+docker update [OPTIONS] CONTAINER [CONTAINER...]
+
+گزینه‌های مهم:
+--cpus DECIMAL             سقف تعداد CPU
+--cpu-shares INTEGER       وزن نسبی CPU
+--cpuset-cpus STRING       CPUهای مجاز، مانند 0-2
+--memory, -m BYTES         سقف RAM
+--memory-reservation BYTES حد نرم/رزرو حافظه
+--memory-swap BYTES        سقف RAM به‌همراه Swap
+--pids-limit INTEGER       حداکثر تعداد Process
+--restart POLICY           سیاست Restart مانند no، always، on-failure یا unless-stopped
+--kernel-memory            گزینه قدیمی/حذف‌شده در نسخه‌های جدید؛ استفاده نکنید مگر نسخه قدیمی مشخصاً پشتیبانی کند.
+
+مثال:
+docker update --cpus 1.5 web
+docker update --memory 512m web
+docker update --memory 1g --memory-swap 2g web
+docker update --pids-limit 200 web
+docker update --restart unless-stopped web
+docker update --cpus 2 --memory 1g web db
+
+نکته:
+- docker update تنظیمات پشتیبانی‌شده کانتینر موجود را تغییر می‌دهد؛ Image یا نسخه برنامه را Update نمی‌کند.
+- برای تغییر Image و بازآفرینی کانتینر معمولاً باید Image جدید را Pull و کانتینر را با پیکربندی جدید Recreate کنید.
+- پشتیبانی و محدودیت برخی گزینه‌ها به سیستم‌عامل، cgroup و نسخه Engine وابسته است.
