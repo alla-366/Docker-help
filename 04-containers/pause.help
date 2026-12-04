@@ -1,0 +1,18 @@
+# docker pause
+
+متوقف‌کردن موقت تمام Processهای یک یا چند کانتینر با استفاده از مکانیزم Freeze سیستم‌عامل؛ کانتینر حذف یا خاموش نمی‌شود.
+
+ساختار:
+docker pause CONTAINER [CONTAINER...]
+
+معادل:
+docker container pause CONTAINER
+
+مثال:
+docker pause web
+docker pause web db
+docker container pause api
+
+نکته:
+- برای ادامه اجرای Processها از docker unpause استفاده کنید.
+- pause با stop متفاوت است: stop به Process فرصت خاموش‌شدن می‌دهد و سپس آن را متوقف می‌کند؛ pause Processها را موقتاً Freeze می‌کند.
