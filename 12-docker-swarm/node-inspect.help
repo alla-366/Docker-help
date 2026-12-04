@@ -1,0 +1,22 @@
+دستور docker node inspect
+
+کاربرد:
+نمایش جزئیات یک Node در Docker Swarm؛ از جمله Role، Availability، وضعیت منابع و اطلاعات Engine.
+
+ساختار:
+docker node inspect [OPTIONS] NODE [NODE...]
+
+گزینه‌های مهم:
+-f, --format FORMAT
+    قالب‌بندی خروجی با قالب Go.
+--pretty
+    نمایش خروجی خواناتر.
+
+مثال:
+docker node inspect worker-1
+docker node inspect --pretty worker-1
+docker node inspect -f '{{.Spec.Role}}' worker-1
+docker node inspect -f '{{.Spec.Availability}}' worker-1
+
+نکته:
+این دستور باید روی Swarm Manager اجرا شود. برای فهرست Nodeها از docker node ls استفاده کنید.
