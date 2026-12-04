@@ -1,0 +1,20 @@
+دستور docker config ls
+
+کاربرد:
+فهرست‌کردن Configهای Docker Swarm. اجرای این دستور به دسترسی Manager نیاز دارد.
+
+ساختار:
+docker config ls [OPTIONS]
+
+گزینه‌های مهم:
+-q, --quiet        نمایش فقط Config ID
+-f, --filter       فیلترکردن خروجی
+--format           قالب‌بندی خروجی
+
+مثال:
+docker config ls
+docker config ls -q
+docker config ls --filter name=nginx_config
+
+نکته:
+Config برای داده‌های پیکربندی غیرحساس سرویس‌های Swarm استفاده می‌شود. برای اطلاعات حساس از Docker Secret استفاده کنید.
