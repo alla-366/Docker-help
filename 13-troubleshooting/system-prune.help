@@ -1,0 +1,29 @@
+دستور docker system prune
+
+کاربرد:
+پاک‌سازی منابع بلااستفاده Docker در یک عملیات؛ از جمله کانتینرهای متوقف‌شده، شبکه‌های بلااستفاده، ایمیج‌های Dangling و Cache ساخت.
+
+ساختار:
+docker system prune [OPTIONS]
+
+گزینه‌های مهم:
+-a, --all
+    علاوه بر ایمیج‌های Dangling، تمام Imageهای بدون استفاده توسط هیچ کانتینری را نیز حذف می‌کند.
+-f, --force
+    بدون درخواست تأیید اجرا می‌شود.
+--volumes
+    Volumeهای ناشناس (anonymous) بلااستفاده را نیز پاک می‌کند.
+--filter
+    اعمال فیلتر بر اساس زمان یا معیارهای پشتیبانی‌شده.
+
+مثال:
+docker system prune
+docker system prune -a
+docker system prune --volumes
+docker system prune --filter "until=24h"
+
+هشدار:
+- این دستور ممکن است منابعی را حذف کند که بعداً برای اجرای مجدد سرویس‌ها لازم دارید.
+- با --volumes خطر حذف داده‌های ذخیره‌شده در Volumeهای ناشناس بلااستفاده وجود دارد.
+- قبل از اجرا، منابع را با docker ps -a، docker image ls، docker volume ls و docker network ls بررسی کنید.
+- prune معادل حذف همه منابع Docker نیست؛ منابع فعال و در حال استفاده معمولاً محافظت می‌شوند.
