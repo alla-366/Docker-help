@@ -1,0 +1,23 @@
+# docker swarm leave
+
+خارج کردن Node از Swarm.
+
+## Syntax
+```bash
+docker swarm leave [OPTIONS]
+```
+
+## گزینه
+- `--force`: خروج اجباری Manager؛ با پیامدهای مدیریتی و احتمال از دست رفتن Quorum همراه است.
+
+## مثال
+روی Worker:
+```bash
+docker swarm leave
+```
+روی Manager:
+```bash
+docker swarm leave --force
+```
+
+Worker با خروج از Cluster جدا می‌شود. برای خارج‌کردن Manager بهتر است ابتدا آن را به Worker تنزل دهید و سپس خارج کنید. خروج Manager بدون برنامه‌ریزی می‌تواند Quorum را مختل کند.
