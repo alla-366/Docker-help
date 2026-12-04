@@ -1,0 +1,17 @@
+دستور docker stack ls
+
+کاربرد:
+نمایش Stackهای مستقرشده در Docker Swarm. این دستور روی Manager اجرا می‌شود.
+
+ساختار:
+docker stack ls [OPTIONS]
+
+گزینه‌های مهم:
+--format       قالب‌بندی خروجی
+
+مثال:
+docker stack ls
+docker stack ls --format '{{.Name}}'
+
+نکته:
+Stack مجموعه‌ای از سرویس‌هاست که معمولاً با فایل Compose و دستور docker stack deploy مستقر می‌شود. این دستور با docker compose ls یکسان نیست؛ اولی Stackهای Swarm و دومی پروژه‌های Compose را نشان می‌دهد.
