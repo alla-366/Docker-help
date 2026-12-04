@@ -1,0 +1,20 @@
+# docker compose kill
+
+ارسال سیگنال به کانتینرهای سرویس‌های پروژه Compose؛ به‌صورت پیش‌فرض SIGKILL.
+
+ساختار:
+docker compose kill [OPTIONS] [SERVICE...]
+
+گزینه:
+-s, --signal SIGNAL    تعیین سیگنال؛ پیش‌فرض SIGKILL است.
+
+مثال:
+docker compose kill
+docker compose kill web
+docker compose kill -s SIGTERM web
+docker compose kill web db
+
+نکته:
+- این دستور برخلاف docker compose stop برای خاموش‌شدن تمیز سرویس‌ها مهلت معمول Graceful Shutdown را طی نمی‌کند.
+- برای توقف عادی و کنترل‌شده از docker compose stop استفاده کنید.
+- پس از Kill، وضعیت سرویس را با docker compose ps بررسی کنید.
