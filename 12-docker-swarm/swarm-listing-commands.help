@@ -1,0 +1,91 @@
+# فهرست‌گیری در Docker Swarm: Stack، Service، Node و Container
+
+این دستورات برای مشاهده Workloadها و Taskهای Swarm استفاده می‌شوند. بیشتر دستورات مدیریتی زیر باید روی Manager اجرا شوند.
+
+## 1) فهرست تمام Stackها
+```bash
+docker stack ls
+docker stack ls --format '{{.Name}} {{.Services}}'
+```
+
+## 2) فهرست تمام Serviceهای Swarm
+```bash
+docker service ls
+docker service ls --filter mode=replicated
+docker service ls --filter name=web
+docker service ls --format '{{.Name}} {{.Replicas}} {{.Image}}'
+```
+
+## 3) فهرست Serviceهای یک Stack
+```bash
+docker stack services mystack
+docker stack services --quiet mystack
+docker stack services --filter name=mystack_web mystack
+```
+
+نام Serviceها معمولاً با نام Stack Prefix می‌گیرد؛ مثال: `mystack_web`.
+
+## 4) فهرست Taskهای یک Stack
+```bash
+docker stack ps mystack
+docker stack ps --no-trunc mystack
+docker stack ps --filter desired-state=running mystack
+docker stack ps --filter node=worker-1 mystack
+```
+
+## 5) فهرست Taskهای یک Service
+```bash
+docker service ps mystack_web
+docker service ps --no-trunc mystack_web
+docker service ps --filter desired-state=running mystack_web
+docker service ps --filter node=worker-1 mystack_web
+docker service ps --filter name=mystack_web.1 mystack_web
+```
+نکته: `docker service ps` فهرست Taskها را نشان می‌دهد، نه مستقیماً Containerها را.
+
+## 6) فهرست Taskهای روی یک Node
+```bash
+docker node ps worker-1
+docker node ps --no-trunc worker-1
+docker node ps --filter desired-state=running worker-1
+docker node ps --filter name=mystack_web worker-1
+```
+
+## 7) فهرست Containerهای متعلق به یک Service
+ابتدا روی Manager نام دقیق Service را پیدا کنید:
+```bash
+docker service ls
+docker service ps mystack_web
+```
+سپس روی هر Nodeای که Task آن Service روی آن اجرا می‌شود، Containerهای همان Service را فهرست کنید:
+```bash
+docker ps --filter label=com.docker.swarm.service.name=mystack_web
+```
+برای دیدن همه Containerها، حتی متوقف‌شده‌ها:
+```bash
+docker ps -a --filter label=com.docker.swarm.service.name=mystack_web
+```
+این فیلتر باید روی خود Node اجرا شود؛ Docker CLI روی Manager به‌طور پیش‌فرض Containerهای محلی همان Host را نشان می‌دهد، نه Containerهای همه Nodeها.
+
+## 8) Containerهای محلی یک Node
+```bash
+docker ps
+docker ps -a
+docker ps --filter label=com.docker.swarm.node.id=NODE_ID
+```
+فیلتر Label مربوط به Node را در صورت نیاز با Labelهای واقعی Container بررسی کنید؛ روش قابل اتکاتر برای Taskهای یک Node، `docker node ps NODE` روی Manager است.
+
+## تفاوت Task و Container
+- **Service:** تعریف Desired State مانند Image و تعداد Replica.
+- **Task:** واحد زمان‌بندی‌شده توسط Swarm برای اجرای یک Replica.
+- **Container:** نمونه اجرایی Task روی یک Node.
+- برای دیدن Taskها از `docker service ps` استفاده کنید.
+- برای دیدن Containerهای واقعی از `docker ps` روی Node میزبان استفاده کنید.
+
+## فرمت و فیلتر
+بسیاری از دستورهای ls/ps از `--filter` و `--format` پشتیبانی می‌کنند؛ گزینه دقیق را با Help همان دستور بررسی کنید:
+```bash
+docker service ls --help
+docker stack ps --help
+docker node ps --help
+```
