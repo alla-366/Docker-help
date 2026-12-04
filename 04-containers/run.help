@@ -1,0 +1,29 @@
+# دستور docker run
+
+ساخت و اجرای کانتینر جدید بر اساس یک Image. اگر Image محلی موجود نباشد، Docker تلاش می‌کند آن را از Registry دریافت کند.
+
+## ساختار
+```bash
+docker run [OPTIONS] IMAGE [COMMAND] [ARG...]
+```
+
+## مثال‌ها
+```bash
+docker run nginx
+docker run -d --name web nginx
+docker run -it ubuntu:24.04 bash
+docker run --rm alpine:latest echo "Hello Docker"
+docker run -d -p 8080:80 --name web nginx
+```
+
+## گزینه‌های پرکاربرد
+- `-d`: اجرای کانتینر در پس‌زمینه.
+- `--name`: تعیین نام کانتینر.
+- `-it`: اجرای تعاملی با ترمینال.
+- `-p HOST:CONTAINER`: انتشار پورت کانتینر روی میزبان.
+- `--rm`: حذف خودکار کانتینر پس از پایان اجرا.
+- `-v`: اتصال Volume یا مسیر میزبان.
+- `--network`: اتصال به شبکه مشخص.
+
+## نکته
+`docker run` کانتینر جدید می‌سازد؛ برای راه‌اندازی مجدد کانتینر موجود از `docker start` استفاده کن.
