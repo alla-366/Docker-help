@@ -1,0 +1,26 @@
+# docker compose down
+
+متوقف‌کردن و حذف منابع ساخته‌شده برای Project جاری Compose.
+
+## Syntax
+```bash
+docker compose down [OPTIONS]
+```
+
+## گزینه‌ها
+- `-v, --volumes`: حذف Named Volumeهای تعریف‌شده و Anonymous Volumeهای متصل.
+- `--rmi local`: حذف Imageهای محلی مرتبط طبق تعریف Compose.
+- `--rmi all`: حذف Imageهای مرتبط.
+- `--remove-orphans`: حذف Containerهای Orphan.
+- `-t, --timeout SECONDS`: مهلت توقف Graceful.
+
+## مثال
+```bash
+docker compose down
+docker compose down --remove-orphans
+docker compose down -v
+docker compose down --rmi local
+docker compose down --timeout 30
+```
+
+هشدار: `down -v` می‌تواند داده‌های پایدار در Volumeها را حذف کند. Bind Mountها حذف نمی‌شوند؛ آن‌ها مسیرهایی از فایل‌سیستم Host هستند.
