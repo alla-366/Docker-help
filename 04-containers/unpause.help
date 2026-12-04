@@ -1,0 +1,16 @@
+# docker unpause
+
+ادامه‌دادن اجرای Processهای کانتینری که قبلاً با docker pause متوقف موقت شده‌اند.
+
+ساختار:
+docker unpause CONTAINER [CONTAINER...]
+
+معادل:
+docker container unpause CONTAINER
+
+مثال:
+docker unpause web
+docker unpause web db
+
+نکته:
+این دستور فقط کانتینر Pause‌شده را از حالت Freeze خارج می‌کند. برای شروع کانتینر متوقف‌شده از docker start استفاده کنید.
