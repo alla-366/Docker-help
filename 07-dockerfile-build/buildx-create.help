@@ -1,0 +1,26 @@
+# docker buildx create
+
+ساخت Buildx Builder مبتنی بر BuildKit.
+
+## Syntax
+```bash
+docker buildx create [OPTIONS] [CONTEXT|ENDPOINT]
+```
+
+## گزینه‌های مهم
+- `--name`: نام Builder.
+- `--driver`: Driver مانند docker، docker-container، kubernetes یا remote.
+- `--use`: انتخاب Builder جدید به‌عنوان Builder فعال.
+- `--bootstrap`: راه‌اندازی Builder پس از ساخت.
+- `--platform`: پلتفرم‌های هدف.
+- `--driver-opt`: گزینه‌های Driver.
+
+## مثال
+```bash
+docker buildx create --name mybuilder --driver docker-container --use --bootstrap
+docker buildx ls
+docker buildx inspect mybuilder
+docker buildx build --platform linux/amd64,linux/arm64 -t user/app:1.0 --push .
+```
+
+قابلیت‌های چندپلتفرمی و خروجی‌ها به Driver و محیط اجرا بستگی دارند.
