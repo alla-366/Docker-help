@@ -1,0 +1,23 @@
+دستور docker container inspect
+
+کاربرد:
+نمایش جزئیات دقیق کانتینر یا کانتینرها؛ از جمله وضعیت، Image، شبکه، Mountها، متغیرهای محیطی و محدودیت منابع.
+
+ساختار:
+docker container inspect [OPTIONS] CONTAINER [CONTAINER...]
+
+گزینه‌های مهم:
+-f, --format FORMAT
+    قالب‌بندی خروجی با قالب Go.
+-s, --size
+    نمایش اندازه لایه قابل‌نوشتن و اندازه مجازی کانتینر.
+
+مثال:
+docker container inspect web
+docker container inspect -f '{{.State.Status}}' web
+docker container inspect -f '{{.HostConfig.RestartPolicy.Name}}' web
+docker container inspect -f '{{json .Mounts}}' web
+docker container inspect -s web
+
+نکته:
+docker inspect web شکل عمومی و کوتاه‌تر همین عملیات است. برای فیلدهای شبکه، وضعیت و Mountها از مسیرهای مناسب همان کانتینر استفاده کنید.
