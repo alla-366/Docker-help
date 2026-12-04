@@ -1,0 +1,93 @@
+docker push
+===========
+
+کاربرد
+------
+ارسال (Upload) یک Docker Image به Registry؛ مانند Docker Hub یا Registry خصوصی.
+
+ساختار
+------
+docker push [OPTIONS] NAME[:TAG]
+docker image push [OPTIONS] NAME[:TAG]
+
+docker push میان‌بر دستور docker image push است.
+
+پیش‌نیازها
+----------
+1. Image باید روی سیستم موجود باشد.
+2. نام Image باید با Namespace و Repository مقصد Tag شده باشد.
+3. برای Docker Hub باید با حساب مجاز وارد شده باشید.
+
+ورود به Docker Hub
+------------------
+docker login
+
+برای خروج:
+docker logout
+
+مثال کامل با Repository موردنظر
+--------------------------------
+فرض کنیم Image محلی شما با نام myapp:latest ساخته شده است.
+
+1. بررسی Imageهای محلی:
+docker image ls
+
+2. Tag کردن Image برای Docker Hub:
+docker tag myapp:latest parabuzzle/cranperator:latest
+
+3. بررسی Tag جدید:
+docker image ls
+
+4. ارسال Image:
+docker push parabuzzle/cranperator:latest
+
+5. بررسی Tagها در Docker Hub:
+به صفحه Repository با نام parabuzzle/cranperator بروید و بخش Tags را بررسی کنید.
+
+ارسال نسخه مشخص
+---------------
+docker tag myapp:latest parabuzzle/cranperator:v1.0
+docker push parabuzzle/cranperator:v1.0
+
+ارسال تمام Tagهای یک Repository
+--------------------------------
+docker push --all-tags parabuzzle/cranperator
+
+گزینه‌های مهم
+-------------
+-a, --all-tags
+تمام Tagهای محلی مربوط به همان Repository را Push می‌کند.
+
+-q, --quiet
+خروجی پیشرفت عملیات را محدود می‌کند.
+
+--platform
+در نسخه‌های پشتیبانی‌شده، Image مربوط به یک Platform مشخص را به‌صورت تک‌پلتفرمی Push می‌کند؛ ممکن است Image Index و برخی اطلاعات جانبی مانند Attestationها منتقل نشوند.
+مثال:
+docker push --platform linux/amd64 parabuzzle/cranperator:latest
+
+نکات مهم
+--------
+- فرمت معمول نام Image در Docker Hub:
+  NAMESPACE/REPOSITORY:TAG
+- اگر Tag ننویسید، Tag پیش‌فرض latest در نظر گرفته می‌شود.
+- docker push فقط Imageای را ارسال می‌کند که نام مقصد آن با Namespace/Repository موردنظر هماهنگ باشد.
+- اگر خطای denied یا unauthorized گرفتید، ورود به حساب، Namespace، نام Repository و مجوز Push را بررسی کنید.
+- اگر Repository از قبل ساخته نشده باشد، Docker Hub ممکن است هنگام Push آن را با تنظیمات پیش‌فرض ایجاد کند.
+- قطع کردن عملیات با Ctrl+C باعث توقف Push می‌شود.
+- نوار پیشرفت اندازه لایه‌های Uncompressed را نشان می‌دهد؛ حجم انتقال واقعی می‌تواند کمتر باشد.
+
+خطای رایج
+---------
+اگر دستور زیر اجرا شود:
+docker push myapp:latest
+
+Docker تلاش می‌کند Image را به Repositoryای با نام myapp در Registry پیش‌فرض Push کند؛ این نام معمولاً Namespace حساب شما را مشخص نمی‌کند.
+ابتدا آن را با docker tag به نام کامل مقصد تبدیل کنید:
+docker tag myapp:latest parabuzzle/cranperator:latest
+docker push parabuzzle/cranperator:latest
+
+منابع رسمی
+----------
+https://docs.docker.com/reference/cli/docker/image/push/
+https://docs.docker.com/docker-hub/repos/manage/hub-images/push/
