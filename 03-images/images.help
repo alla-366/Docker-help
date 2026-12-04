@@ -1,0 +1,24 @@
+دستور docker images
+
+کاربرد:
+نمایش ایمیج‌های محلی. این دستور شکل قدیمی/کوتاه‌شده و سازگار با دستور docker image ls است.
+
+ساختار:
+docker images [OPTIONS] [REPOSITORY[:TAG]]
+
+گزینه‌های مهم:
+-a, --all          نمایش تمام ایمیج‌ها
+-q, --quiet        نمایش فقط Image ID
+--digests          نمایش digest
+--no-trunc         عدم کوتاه‌سازی شناسه‌ها
+-f, --filter       اعمال فیلتر
+--format           تعیین قالب خروجی
+
+مثال:
+docker images
+docker images nginx
+docker images -a
+docker images -q
+
+نکته:
+در مستندات و اسکریپت‌های جدید، docker image ls خواناتر است؛ docker images همچنان به‌عنوان alias سازگار پشتیبانی می‌شود.
