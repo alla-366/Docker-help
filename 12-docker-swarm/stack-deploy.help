@@ -1,0 +1,40 @@
+# docker stack deploy
+
+ساخت Stack جدید یا به‌روزرسانی Stack موجود از روی Compose File در Docker Swarm. این دستور روی Manager اجرا می‌شود.
+
+## Syntax
+```bash
+docker stack deploy [OPTIONS] STACK
+```
+
+## گزینه‌های مهم
+- `-c, --compose-file FILE`: مسیر فایل YAML؛ قابل تکرار برای Merge چند فایل یا `-` برای stdin.
+- `-d, --detach`: خروج فوری بدون انتظار برای Converge شدن Serviceها؛ پیش‌فرض true.
+- `--prune`: حذف Serviceهایی که دیگر در فایل تعریف نشده‌اند.
+- `--resolve-image`: سیاست Resolve کردن Image و Digest؛ `always`، `changed` یا `never`.
+- `--with-registry-auth`: ارسال اطلاعات احراز هویت Registry به Agentها.
+- `-q, --quiet`: کاهش/حذف خروجی پیشرفت.
+
+## مثال
+```bash
+docker stack deploy -c stack.yml mystack
+docker stack deploy -c stack.yml -c stack.prod.yml mystack
+docker stack deploy --with-registry-auth -c stack.yml mystack
+docker stack deploy --resolve-image changed -c stack.yml mystack
+docker stack deploy --prune -c stack.yml mystack
+cat stack.yml | docker stack deploy -c - mystack
+```
+
+## Update
+برای اعمال تغییرات فایل، همان دستور Deploy را دوباره اجرا کنید:
+```bash
+docker stack deploy -c stack.yml mystack
+```
+Swarm Serviceها را با Desired State جدید هماهنگ می‌کند. تنظیمات `deploy.update_config` و `deploy.rollback_config` در YAML، رفتار Rolling Update و Rollback را کنترل می‌کنند.
+
+## نکات مهم
+- Stack باید روی Swarm Manager Deploy شود.
+- `--prune` می‌تواند Serviceهای حذف‌شده از فایل را پاک کند.
+- `build:` باعث Build Image توسط `docker stack deploy` نمی‌شود؛ Image را پیش از Deploy Build و Push کنید.
+- پشتیبانی از Compose File با Compose Plugin محلی یکسان نیست؛ فیلدهای ناسازگار ممکن است نادیده گرفته شوند.
+- برای مشاهده نتیجه از `docker stack services mystack` و `docker stack ps mystack` استفاده کنید.
