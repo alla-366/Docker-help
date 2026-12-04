@@ -1,0 +1,36 @@
+# docker service update --force
+
+گزینه `--force` باعث می‌شود Swarm Taskهای Service را مجدداً ایجاد کند، حتی اگر در سایر تنظیمات Service تغییری نداده باشید. برای Rolling Restart سرویس کاربرد دارد.
+
+## Syntax
+```bash
+docker service update --force SERVICE
+```
+
+## مثال
+```bash
+docker service update --force web
+```
+
+## کنترل Rolling Restart
+رفتار جایگزینی Taskها را می‌توان با گزینه‌های Update کنترل کرد:
+```bash
+docker service update \
+  --force \
+  --update-parallelism 1 \
+  --update-delay 10s \
+  --update-order start-first \
+  web
+```
+
+## همراه با تغییر Image
+```bash
+docker service update --image nginx:1.27 --force web
+```
+
+## نکات مهم
+- `--force` به‌تنهایی نسخه جدید Image را از Registry دریافت یا Tag را به‌روزرسانی نمی‌کند؛ برای تغییر Image از `--image` استفاده کنید.
+- Taskهای جدید با تنظیمات فعلی Service ساخته می‌شوند.
+- Restart مرحله‌ای مطابق Update Config انجام می‌شود.
+- `start-first` ممکن است به منابع اضافی نیاز داشته باشد و با Published Port در حالت host تداخل کند.
+- این دستور روی Manager اجرا می‌شود.
