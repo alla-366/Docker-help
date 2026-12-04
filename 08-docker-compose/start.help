@@ -1,0 +1,19 @@
+دستور docker compose start
+
+کاربرد:
+شروع‌کردن کانتینرهای موجودِ سرویس‌های یک پروژه Compose که قبلاً ساخته شده‌اند و متوقف هستند.
+
+ساختار:
+docker compose start [OPTIONS] [SERVICE...]
+
+گزینه‌های مهم:
+--wait, -w       منتظر آماده‌شدن سرویس‌ها بماند (در نسخه‌های پشتیبان)
+--wait-timeout   حداکثر زمان انتظار بر حسب ثانیه
+
+مثال:
+docker compose start
+docker compose start web
+docker compose start web db
+
+نکته:
+start کانتینر جدید نمی‌سازد و تنظیمات Compose را برای بازسازی اعمال نمی‌کند. اگر کانتینرها هنوز ساخته نشده‌اند یا پیکربندی تغییر کرده است، معمولاً از docker compose up استفاده می‌شود.
