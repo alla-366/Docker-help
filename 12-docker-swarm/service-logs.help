@@ -1,0 +1,35 @@
+دستور docker service logs
+
+کاربرد:
+جمع‌آوری و نمایش لاگ Taskهای یک Service در Docker Swarm. برای بررسی سرویس‌هایی که روی چند Node اجرا می‌شوند مفید است.
+
+ساختار:
+docker service logs [OPTIONS] SERVICE
+
+گزینه‌های مهم:
+-f, --follow
+    دنبال‌کردن پیوسته لاگ‌ها.
+--tail N
+    نمایش N خط آخر.
+-t, --timestamps
+    افزودن Timestamp.
+--since TIME
+    نمایش لاگ‌ها از زمان مشخص یا بازه نسبی.
+--details
+    نمایش اطلاعات اضافی.
+--no-trunc
+    جلوگیری از کوتاه‌شدن خطوط.
+--raw
+    نمایش خروجی خام، در نسخه‌های پشتیبان.
+
+مثال:
+docker service logs web
+docker service logs -f web
+docker service logs --tail 100 web
+docker service logs --since 30m web
+docker service logs -f --timestamps web
+
+نکته‌ها:
+- این دستور روی Manager قابل اجراست.
+- دسترس‌پذیری لاگ‌ها به Logging Driver و پیکربندی آن وابسته است.
+- برای دیدن وضعیت Taskها از docker service ps و برای مشاهده لاگ یک کانتینر مشخص از docker logs استفاده کنید.
