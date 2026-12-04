@@ -1,0 +1,34 @@
+دستور docker inspect
+
+کاربرد:
+نمایش جزئیات ساختاریافته یک یا چند Object در Docker. خروجی پیش‌فرض JSON است و می‌توان با -f یا --format فقط فیلدهای موردنیاز را استخراج کرد.
+
+ساختار:
+docker inspect [OPTIONS] OBJECT [OBJECT...]
+
+گزینه‌های مهم:
+-f, --format FORMAT
+    قالب‌بندی خروجی با قالب Go؛ برای استخراج فیلدها بسیار کاربردی است.
+-s, --size
+    نمایش اندازه فایل‌های لایه قابل‌نوشتن و مجازی کانتینر (برای کانتینرها).
+--type TYPE
+    محدودکردن نوع Object مورد جست‌وجو؛ مانند container، image، volume یا network.
+
+مثال:
+docker inspect web
+docker inspect -f '{{.State.Status}}' web
+docker inspect -f '{{.NetworkSettings.IPAddress}}' web
+docker inspect -f '{{.Config.Image}}' web
+docker inspect --type container -f '{{.Name}}' web
+docker inspect -s web
+
+نکته‌های قالب:
+- -f کوتاه‌شده --format است.
+- نام فیلدها به نوع Object بستگی دارد؛ فیلدهای کانتینر را نمی‌توان بدون تغییر برای Image یا Network استفاده کرد.
+- برای دیدن خروجی کامل و شناخت ساختار فیلدها، ابتدا docker inspect OBJECT را اجرا کنید.
+- خروجی ممکن است شامل اطلاعات حساس پیکربندی باشد؛ آن را بدون بررسی منتشر نکنید.
+
+نمونه‌های کاربردی کانتینر:
+docker inspect -f '{{.State.Running}}' web
+docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' web
+docker inspect -f '{{json .Mounts}}' web
