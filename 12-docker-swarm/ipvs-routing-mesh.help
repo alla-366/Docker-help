@@ -1,0 +1,35 @@
+# IPVS و Routing Mesh در Docker Swarm
+
+IPVS (IP Virtual Server) قابلیت Kernel لینوکس برای Load Balancing در لایه شبکه است. Swarm برای توزیع اتصال‌ها در Routing Mesh از سازوکارهای Kernel از جمله IPVS استفاده می‌کند.
+
+## Routing Mesh
+وقتی پورت Service با حالت Ingress منتشر می‌شود، درخواست ورودی به آن پورت روی هر Node می‌تواند به Task مناسب هدایت شود؛ حتی اگر Task روی Node دیگری اجرا شود.
+
+## Publish نمونه
+```bash
+docker service create --name web --replicas 3 --publish published=8080,target=80 nginx
+```
+حالت پیش‌فرض انتشار، Ingress است.
+
+## حالت Host
+```bash
+docker service create --name web-host \
+  --publish mode=host,published=8081,target=80 \
+  --replicas 3 nginx
+```
+در این حالت پورت روی Node میزبان Task منتشر می‌شود و Routing Mesh سراسری برای آن پورت اعمال نمی‌شود.
+
+## مفاهیم مرتبط
+- **Ingress Network:** Overlay ویژه Routing Mesh.
+- **VIP:** آدرس مجازی Service برای توزیع ترافیک میان Taskها.
+- **IPVS:** مکانیزم Load Balancing در Kernel.
+- **DNSRR:** برگرداندن آدرس Taskها از DNS، بدون استفاده از VIP.
+
+## بررسی
+```bash
+docker service inspect web
+docker service ps web
+docker network inspect ingress
+```
+
+IPVS دستور Docker CLI نیست. جزئیات پیاده‌سازی به نسخه Docker Engine و Kernel وابسته است. Routing Mesh سلامت برنامه یا Task را تضمین نمی‌کند.
