@@ -1,0 +1,29 @@
+# docker node promote و docker node demote
+
+تغییر Role یک Node در Swarm.
+
+## Promote
+تبدیل Worker به Manager:
+```bash
+docker node promote worker-2
+```
+
+## Demote
+تبدیل Manager به Worker:
+```bash
+docker node demote manager-3
+```
+
+## چند Node
+```bash
+docker node promote worker-2 worker-3
+docker node demote manager-2 manager-3
+```
+
+## بررسی
+```bash
+docker node ls
+docker node inspect worker-2
+```
+
+این دستورات روی Manager اجرا می‌شوند. تعداد Managerها را معمولاً فرد نگه دارید؛ پیش از Demote وضعیت Quorum و تعداد Managerهای باقی‌مانده را بررسی کنید.
