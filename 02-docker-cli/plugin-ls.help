@@ -1,0 +1,20 @@
+دستور docker plugin ls
+
+کاربرد:
+نمایش Pluginهای Docker نصب‌شده روی میزبان.
+
+ساختار:
+docker plugin ls [OPTIONS]
+
+گزینه‌های مهم:
+-q, --quiet        نمایش فقط Plugin ID
+-f, --filter       فیلترکردن خروجی
+--no-trunc         نمایش شناسه کامل
+
+مثال:
+docker plugin ls
+docker plugin ls -q
+docker plugin ls --filter enabled=true
+
+نکته:
+این دستور فهرست Pluginهای Docker Engine را نشان می‌دهد؛ با فهرست افزونه‌های ویرایشگر یا پلاگین‌های سیستم‌عامل متفاوت است.
