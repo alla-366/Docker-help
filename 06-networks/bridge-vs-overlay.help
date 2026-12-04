@@ -1,0 +1,33 @@
+# تفاوت Bridge و Overlay در Docker
+
+## Bridge
+- ارتباط Containerها روی یک Docker Host.
+- User-defined Bridge معمولاً DNS داخلی و ارتباط با نام Container را فراهم می‌کند.
+- به‌تنهایی برای شبکه چند Host طراحی نشده است.
+
+```bash
+docker network create --driver bridge app-net
+docker run -d --name web --network app-net nginx
+docker run --rm --network app-net busybox ping -c 2 web
+```
+
+## Overlay
+- ارتباط چند Host، عمدتاً برای Docker Swarm.
+- Serviceها و Taskهای روی Nodeهای مختلف می‌توانند در یک Overlay باشند.
+- ترافیک بین Hostها با VXLAN کپسوله می‌شود.
+
+```bash
+docker network create --driver overlay app-overlay
+docker network create --driver overlay --attachable app-lab
+docker network create --driver overlay --opt encrypted secure-net
+```
+
+## مقایسه
+| ویژگی | Bridge | Overlay |
+|---|---|---|
+| محدوده | یک Host | چند Host |
+| کاربرد | Containerهای محلی | Swarm Serviceها |
+| Driver | bridge | overlay |
+| ارتباط بین Nodeها | فراهم نمی‌کند | فراهم می‌کند |
+
+Bridge پیش‌فرض با User-defined Bridge یکسان نیست. Overlay با `--attachable` می‌تواند Containerهای مستقل را نیز بپذیرد. رمزنگاری Overlay سربار پردازشی دارد.
