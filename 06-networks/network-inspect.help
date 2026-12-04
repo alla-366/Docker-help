@@ -1,0 +1,20 @@
+دستور docker network inspect
+
+کاربرد:
+نمایش جزئیات شبکه Docker؛ از جمله Driver، Subnet، Gateway، تنظیمات و کانتینرهای متصل.
+
+ساختار:
+docker network inspect [OPTIONS] NETWORK [NETWORK...]
+
+گزینه مهم:
+-f, --format FORMAT
+    قالب‌بندی خروجی با قالب Go.
+
+مثال:
+docker network inspect bridge
+docker network inspect -f '{{.Driver}}' app_net
+docker network inspect -f '{{json .IPAM.Config}}' app_net
+docker network inspect -f '{{json .Containers}}' app_net
+
+نکته:
+برای بررسی IP و اعضای متصل به شبکه، بخش Containers در خروجی را بررسی کنید. ساختار فیلدها به نوع شبکه و Driver وابسته است.
