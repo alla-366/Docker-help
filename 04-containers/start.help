@@ -1,0 +1,22 @@
+# دستور docker start
+
+راه‌اندازی یک یا چند کانتینر موجود که متوقف شده‌اند.
+
+## ساختار
+```bash
+docker start [OPTIONS] CONTAINER [CONTAINER...]
+```
+
+## مثال‌ها
+```bash
+docker start web
+docker start web database
+docker start -a web
+docker start -i app
+```
+
+## گزینه‌ها
+- `-a`: اتصال خروجی استاندارد و خطای کانتینر به ترمینال.
+- `-i`: اتصال ورودی استاندارد.
+
+این دستور کانتینر جدید نمی‌سازد؛ همان کانتینر قبلی را دوباره راه‌اندازی می‌کند.
