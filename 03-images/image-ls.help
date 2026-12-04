@@ -1,0 +1,25 @@
+دستور docker image ls
+
+کاربرد:
+نمایش ایمیج‌های محلی ذخیره‌شده روی Docker Host.
+
+ساختار:
+docker image ls [OPTIONS] [REPOSITORY[:TAG]]
+
+گزینه‌های مهم:
+-a, --all          نمایش تمام ایمیج‌ها، از جمله لایه‌های میانی
+-q, --quiet        نمایش فقط Image ID
+--digests          نمایش digest
+--no-trunc         نمایش شناسه‌ها و اطلاعات کامل
+-f, --filter       فیلترکردن خروجی
+--format           قالب‌بندی خروجی
+
+مثال:
+docker image ls
+docker image ls nginx
+docker image ls -a
+docker image ls -q
+docker image ls --filter dangling=true
+
+نکته:
+این دستور فقط ایمیج‌های محلی را فهرست می‌کند؛ برای دریافت ایمیج از Registry از docker pull استفاده کنید.
