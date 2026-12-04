@@ -1,0 +1,22 @@
+دستور docker image inspect
+
+کاربرد:
+نمایش جزئیات Image مانند شناسه، Tagها، معماری، سیستم‌عامل، تاریخ ساخت، لایه‌ها و تنظیمات پیش‌فرض.
+
+ساختار:
+docker image inspect [OPTIONS] IMAGE [IMAGE...]
+
+گزینه‌های مهم:
+-f, --format FORMAT
+    استخراج فیلدهای مشخص با قالب Go.
+--platform PLATFORM
+    انتخاب پلتفرم موردنظر در محیط‌هایی که پشتیبانی می‌شود.
+
+مثال:
+docker image inspect nginx:latest
+docker image inspect -f '{{.Id}}' nginx:latest
+docker image inspect -f '{{.Os}}/{{.Architecture}}' nginx:latest
+docker image inspect -f '{{json .Config.ExposedPorts}}' nginx:latest
+
+نکته:
+-f همان --format است. فیلدهای قابل‌استفاده با ساختار Image فرق دارند؛ برای نمونه .State مربوط به کانتینر است و در Image وجود ندارد.
