@@ -1,0 +1,20 @@
+دستور docker compose top
+
+کاربرد:
+نمایش Processهای در حال اجرای کانتینرهای متعلق به سرویس یا سرویس‌های یک پروژه Docker Compose.
+
+ساختار:
+docker compose top [SERVICE...]
+
+آرگومان:
+SERVICE       نام یک سرویس تعریف‌شده در فایل Compose؛ در صورت حذف، Processهای سرویس‌های پروژه نمایش داده می‌شوند.
+
+مثال:
+docker compose top
+docker compose top web
+docker compose top web db
+
+نکته‌ها:
+- این دستور وضعیت Processها را نمایش می‌دهد، نه میزان مصرف زنده منابع.
+- برای پایش مصرف CPU و حافظه از docker stats استفاده کنید.
+- برای دیدن لاگ سرویس‌ها از docker compose logs استفاده کنید.
