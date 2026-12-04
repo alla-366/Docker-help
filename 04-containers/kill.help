@@ -1,0 +1,22 @@
+# docker kill
+
+ارسال سیگنال به Process اصلی یک یا چند کانتینر؛ به‌صورت پیش‌فرض SIGKILL ارسال می‌شود و توقف فوری‌تری نسبت به docker stop دارد.
+
+ساختار:
+docker kill [OPTIONS] CONTAINER [CONTAINER...]
+
+گزینه:
+-s, --signal SIGNAL    تعیین سیگنال ارسالی؛ پیش‌فرض KILL است.
+
+مثال:
+docker kill web
+docker kill --signal SIGTERM web
+docker kill -s KILL web db
+
+معادل:
+docker container kill
+
+تفاوت با stop:
+- docker stop ابتدا سیگنال توقف (معمولاً SIGTERM) می‌فرستد و پس از پایان مهلت، در صورت نیاز SIGKILL ارسال می‌کند.
+- docker kill به‌صورت پیش‌فرض SIGKILL می‌فرستد و فرصت Graceful Shutdown نمی‌دهد.
+- برای سرویس‌های Stateful و دیتابیس‌ها، تا حد امکان از stop استفاده کنید.
