@@ -1,0 +1,15 @@
+دستور docker buildx ls
+
+کاربرد:
+نمایش Builderهای Buildx و مشخص‌کردن Builder فعال برای ساخت ایمیج.
+
+ساختار:
+docker buildx ls
+
+مثال:
+docker buildx ls
+docker buildx create --name multiarch --use
+docker buildx inspect
+
+نکته:
+Buildx افزونه ساخت پیشرفته Docker است و ممکن است در بعضی نصب‌ها در دسترس نباشد. در خروجی، علامت ستاره Builder انتخاب‌شده را مشخص می‌کند. این دستور با docker image ls متفاوت است.
