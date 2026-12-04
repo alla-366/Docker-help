@@ -1,0 +1,34 @@
+# docker swarm init
+
+راه‌اندازی Swarm روی Node فعلی و تبدیل آن به Manager.
+
+## Syntax
+```bash
+docker swarm init [OPTIONS]
+```
+
+## گزینه‌های مهم
+- `--advertise-addr`: آدرسی که Node برای ارتباط Swarm به دیگر Nodeها اعلام می‌کند.
+- `--listen-addr`: آدرس و پورت Listen برای ارتباط کنترل.
+- `--data-path-addr`: آدرس شبکه ترافیک Overlay.
+- `--data-path-port`: پورت UDP ترافیک Data Plane.
+- `--default-addr-pool`: محدوده‌های پیش‌فرض Subnet برای Overlay.
+- `--default-addr-pool-mask-length`: طول Prefix شبکه‌های تخصیص‌یافته.
+- `--autolock`: محافظت از کلیدهای مدیریت با قفل خودکار Manager.
+
+## مثال
+```bash
+docker swarm init --advertise-addr 192.168.10.10
+docker swarm init --advertise-addr 192.168.10.10 --data-path-addr 10.10.0.10
+docker swarm init --default-addr-pool 10.20.0.0/16 --default-addr-pool-mask-length 24
+```
+
+## بررسی
+```bash
+docker info
+docker node ls
+docker swarm join-token worker
+docker swarm join-token manager
+```
+
+آدرس Advertise باید از سایر Nodeها قابل دسترسی و پایدار باشد. در Production تعداد فردی Managerها (معمولاً 3 یا 5) برای حفظ Quorum مناسب است.
