@@ -1,0 +1,47 @@
+# docker node update: Label و Availability
+
+تغییر Metadata و وضعیت زمان‌بندی Taskها روی یک Node.
+
+## Syntax
+```bash
+docker node update [OPTIONS] NODE
+```
+
+## Label
+افزودن:
+```bash
+docker node update --label-add region=iran worker-1
+docker node update --label-add disk=ssd worker-1
+```
+حذف:
+```bash
+docker node update --label-rm region worker-1
+```
+Labelها برای Placement Constraint و Preference کاربرد دارند.
+
+## Availability
+Active: Node برای Task جدید قابل انتخاب است.
+```bash
+docker node update --availability active worker-1
+```
+Pause: Taskهای فعلی باقی می‌مانند، اما Task جدید روی Node زمان‌بندی نمی‌شود.
+```bash
+docker node update --availability pause worker-1
+```
+Drain: Taskهای Service از Node خارج و روی Nodeهای مناسب دیگر باززمان‌بندی می‌شوند.
+```bash
+docker node update --availability drain worker-1
+```
+بازگرداندن:
+```bash
+docker node update --availability active worker-1
+```
+
+## بررسی
+```bash
+docker node ls
+docker node inspect worker-1
+docker service ps my-service
+```
+
+Drain، Node را خاموش یا از Swarm خارج نمی‌کند و Containerهای مستقل خارج از Swarm Service را به‌صورت خودکار مدیریت نمی‌کند. اگر ظرفیت یا Node واجد شرایط کافی نباشد، Taskها Pending می‌مانند.
