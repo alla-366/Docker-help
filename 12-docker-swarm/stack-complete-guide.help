@@ -1,0 +1,174 @@
+# راهنمای کامل Docker Stack در Swarm
+
+Docker Stack روشی برای Deploy و مدیریت چند Service مرتبط در یک Docker Swarm با استفاده از فایل YAML است. دستورهای Stack باید روی Manager اجرا شوند.
+
+## پیش‌نیازها
+- Swarm باید فعال باشد: `docker info`.
+- دستور Deploy روی Manager اجرا شود.
+- Imageها باید برای Nodeها قابل دریافت باشند؛ معمولاً از Registry استفاده کنید.
+- Networkهای Overlay و Secret/Configهای External را پیش از Deploy آماده کنید.
+
+## ساختار فایل Stack
+
+نمونه `stack.yml`:
+
+```yaml
+services:
+  web:
+    image: nginx:1.27
+    ports:
+      - target: 80
+        published: 8080
+        protocol: tcp
+        mode: ingress
+    networks:
+      - frontend
+    deploy:
+      mode: replicated
+      replicas: 3
+      placement:
+        constraints:
+          - node.role == worker
+          - node.labels.zone == east
+        preferences:
+          - spread: node.labels.zone
+      resources:
+        reservations:
+          cpus: "0.10"
+          memory: 64M
+        limits:
+          cpus: "0.50"
+          memory: 256M
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+        max_attempts: 3
+        window: 120s
+      update_config:
+        parallelism: 1
+        delay: 10s
+        monitor: 30s
+        failure_action: rollback
+        max_failure_ratio: 0.1
+        order: start-first
+      rollback_config:
+        parallelism: 1
+        delay: 5s
+        failure_action: pause
+        monitor: 20s
+        order: stop-first
+
+  api:
+    image: example/api:1.0
+    networks:
+      - frontend
+      - backend
+    secrets:
+      - source: api_password
+        target: api_password
+    deploy:
+      replicas: 2
+      endpoint_mode: vip
+
+networks:
+  frontend:
+    driver: overlay
+  backend:
+    driver: overlay
+    internal: true
+
+secrets:
+  api_password:
+    external: true
+```
+
+## کلیدهای مهم Stack
+
+### services
+هر Service یک Workload مستقل است. نام Service هنگام Deploy با نام Stack Prefix می‌گیرد؛ مثلاً `web` در Stack با نام `shop` به `shop_web` تبدیل می‌شود.
+
+### deploy
+تنظیمات Swarm:
+- `mode: replicated`: تعداد مشخص Replica.
+- `mode: global`: یک Task روی هر Node واجد شرایط.
+- `replicas`: تعداد Taskها در حالت replicated.
+- `placement.constraints`: محدودیت Node.
+- `placement.preferences`: ترجیح توزیع Taskها.
+- `resources.limits` و `resources.reservations`: سقف و رزرو منابع.
+- `restart_policy`: شرط و زمان‌بندی Restart.
+- `update_config` و `rollback_config`: رفتار به‌روزرسانی و بازگشت.
+- `endpoint_mode`: حالت vip یا dnsrr.
+
+### ports
+فرم بلند:
+```yaml
+ports:
+  - target: 80
+    published: 8080
+    protocol: tcp
+    mode: ingress
+```
+- `target`: پورت داخل Container.
+- `published`: پورت منتشرشده روی Cluster.
+- `protocol`: tcp یا udp.
+- `mode: ingress`: استفاده از Routing Mesh.
+- `mode: host`: انتشار روی Node میزبان Task.
+
+### networks
+برای ارتباط چند Node از Overlay استفاده کنید. Network می‌تواند در سطح Stack تعریف شود یا به‌صورت External از قبل ساخته شده باشد.
+
+### secrets و configs
+برای Secretهای از پیش ساخته‌شده Swarm از `external: true` استفاده کنید. Configها نیز می‌توانند External باشند. Secret برای اطلاعات محرمانه و Config برای تنظیمات غیرمحرمانه است.
+
+## Deploy کردن Stack
+```bash
+docker stack deploy -c stack.yml shop
+```
+
+با فایل‌های چندگانه:
+```bash
+docker stack deploy -c stack.yml -c stack.prod.yml shop
+```
+
+## به‌روزرسانی Stack
+فایل را تغییر دهید و همان Deploy را دوباره اجرا کنید:
+```bash
+docker stack deploy -c stack.yml shop
+```
+Swarm اختلاف Desired State را اعمال می‌کند. برای حذف Serviceهایی که از فایل حذف شده‌اند:
+```bash
+docker stack deploy --prune -c stack.yml shop
+```
+هشدار: `--prune` سرویس‌های خارج‌شده از فایل را حذف می‌کند.
+
+## مشاهده وضعیت
+```bash
+docker stack ls
+docker stack services shop
+docker stack ps shop
+docker service ls
+docker service ps shop_web
+docker service inspect shop_web
+```
+
+## حذف Stack
+```bash
+docker stack rm shop
+```
+حذف Stack، Serviceهای آن را حذف می‌کند؛ Volumeهای خارجی/محلی و داده‌های ذخیره‌شده را با سیاستی که برای آن‌ها تعریف شده مدیریت کنید و پیش از پاک‌سازی داده‌ها Backup داشته باشید.
+
+## تفاوت Stack و Compose محلی
+- `docker compose up` برای اجرای Compose روی یک Docker Engine است.
+- `docker stack deploy` برای Deploy روی Swarm است.
+- `deploy:` در Stack برای Swarm کاربرد دارد.
+- `build:` در `docker stack deploy` برای Build کردن Image استفاده نمی‌شود؛ Image را جداگانه Build و در Registry منتشر کنید.
+- پشتیبانی Stack از Compose Specification کامل و یکسان با Compose Plugin نیست؛ فایل را با امکانات پشتیبانی‌شده Docker Stack نگه دارید.
+- `depends_on` ترتیب آماده‌شدن برنامه‌ها را در Swarm تضمین نمی‌کند؛ برنامه باید Retry و منطق انتظار برای وابستگی‌ها داشته باشد.
+
+## نکات Production
+- Imageها را با Tag نسخه‌دار یا Digest مشخص کنید.
+- برای Secretها از Docker Secret استفاده کنید.
+- برای Serviceها Healthcheck مناسب در Image تعریف کنید.
+- تعداد Replica و ظرفیت Nodeها را با هم تطبیق دهید.
+- Constraintها ممکن است باعث Pending ماندن Task شوند.
+- پیش از Update یا حذف Stack، وضعیت Taskها و Backup داده‌ها را بررسی کنید.
