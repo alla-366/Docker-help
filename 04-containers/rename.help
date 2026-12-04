@@ -1,0 +1,24 @@
+دستور docker rename
+
+کاربرد:
+تغییر نام یک کانتینر موجود. این دستور فقط نام کانتینر را عوض می‌کند و Image یا شناسه کانتینر تغییر نمی‌کند.
+
+ساختار:
+docker rename CONTAINER NEW_NAME
+
+معادل کامل:
+docker container rename CONTAINER NEW_NAME
+
+آرگومان‌ها:
+CONTAINER    نام فعلی یا شناسه کانتینر
+NEW_NAME     نام جدید کانتینر
+
+مثال:
+docker rename old-web web
+docker container rename  a1b2c3d4 web-prod
+
+نکته‌ها:
+- نام جدید باید در بین کانتینرهای همان Docker Host یکتا باشد.
+- می‌توان نام کانتینر در حال اجرا یا متوقف‌شده را تغییر داد.
+- این دستور کانتینر را متوقف یا Restart نمی‌کند.
+- rename برای Image، Volume یا Network دستور عمومی ندارد؛ برای تغییر Tag یک Image از docker tag استفاده کنید.
