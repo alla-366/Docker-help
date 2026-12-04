@@ -1,0 +1,21 @@
+دستور docker inspect برای Taskهای Swarm
+
+کاربرد:
+نمایش جزئیات Task در Docker Swarm. Taskها واحدهای اجرایی هستند که Swarm برای اجرای Replicaهای یک Service ایجاد می‌کند.
+
+ساختار:
+docker inspect --type task [OPTIONS] TASK
+
+گزینه‌های مهم:
+-f, --format FORMAT
+    استخراج فیلدهای موردنیاز با قالب Go.
+--type task
+    مشخص‌کردن نوع Object برای جلوگیری از ابهام.
+
+مثال:
+docker inspect --type task TASK_ID
+docker inspect --type task -f '{{.Status.State}}' TASK_ID
+docker inspect --type task -f '{{.NodeID}}' TASK_ID
+
+نکته:
+برای یافتن Task IDها از docker service ps SERVICE استفاده کنید. در برخی نسخه‌ها یا خروجی‌ها برای دسترسی دقیق به Taskها باید از Docker API استفاده شود.
