@@ -1,0 +1,26 @@
+دستور docker builder prune
+
+کاربرد:
+پاک‌سازی Build Cache بلااستفاده Docker برای آزادسازی فضای دیسک.
+
+ساختار:
+docker builder prune [OPTIONS]
+
+گزینه‌های مهم:
+-a, --all
+    پاک‌سازی همه Cacheهای بلااستفاده، نه فقط Cacheهای Dangling.
+-f, --force
+    اجرا بدون تأیید.
+--filter
+    فیلترکردن Cache، برای مثال بر اساس مدت‌زمان.
+--keep-storage
+    تلاش برای نگه‌داشتن مقدار مشخصی از Cache بر حسب بایت.
+
+مثال:
+docker builder prune
+docker builder prune -a
+docker builder prune --filter "until=24h"
+docker builder prune --keep-storage 10GB
+
+نکته:
+پاک‌سازی Build Cache ممکن است Buildهای بعدی را کندتر کند، چون بعضی لایه‌ها باید دوباره ساخته شوند.
