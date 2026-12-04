@@ -1,0 +1,24 @@
+# docker network connect
+
+اتصال Container موجود به یک Network.
+
+## Syntax
+```bash
+docker network connect [OPTIONS] NETWORK CONTAINER
+```
+
+## گزینه‌ها
+- `--alias`: نام مستعار Container روی Network.
+- `--ip`: IPv4 ثابت، در صورت پشتیبانی Network.
+- `--ip6`: IPv6 ثابت.
+- `--link-local-ip`: آدرس Link-local.
+- `--link`: قابلیت Legacy؛ برای طراحی جدید توصیه نمی‌شود.
+
+## مثال
+```bash
+docker network connect backend app
+docker network connect --alias api backend app
+docker network connect --ip 172.20.0.10 backend app
+```
+
+Container می‌تواند عضو چند Network باشد. Network باید از قبل وجود داشته باشد.
