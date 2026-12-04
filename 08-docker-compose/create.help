@@ -1,0 +1,30 @@
+# docker compose create
+
+ساخت Containerهای Serviceهای Compose بدون Start کردن آن‌ها.
+
+## Syntax
+```bash
+docker compose create [OPTIONS] [SERVICE...]
+```
+
+## گزینه‌های مهم
+- `--build`: Build Imageها پیش از ساخت Container.
+- `--force-recreate`: ساخت مجدد Containerها.
+- `--no-recreate`: عدم ساخت مجدد Containerهای موجود.
+- `--pull`: سیاست دریافت Image.
+- `--no-build`: عدم Build.
+- `--remove-orphans`: حذف Containerهای Orphan.
+
+## مثال
+```bash
+docker compose create
+docker compose create web db
+docker compose create --build
+```
+
+اجرای Containerها:
+```bash
+docker compose start
+```
+
+تفاوت: `create` فقط Container می‌سازد؛ `up` معمولاً ساخت و اجرا را با هم انجام می‌دهد.
