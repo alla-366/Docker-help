@@ -1,0 +1,53 @@
+# راهنمای Network در Docker Swarm
+
+Network در Swarm ارتباط بین Serviceها و Taskهای روی Nodeهای مختلف را فراهم می‌کند.
+
+## انواع
+- **Overlay:** شبکه چند Host برای ارتباط سرویس‌ها.
+- **Ingress:** Overlay ویژه Routing Mesh و انتشار پورت‌های Swarm.
+- **Bridge:** شبکه محلی هر Host؛ جایگزین Overlay برای Taskهای چند Nodeای نیست.
+
+## ساخت Overlay
+```bash
+docker network create --driver overlay app-net
+docker network create --driver overlay --opt encrypted secure-net
+```
+
+## اتصال Service
+```bash
+docker service create --name web --network app-net --replicas 3 nginx
+docker service update --network-add monitoring web
+docker service update --network-rm app-net web
+```
+
+## Service Discovery
+- نام Service در DNS داخلی Swarm قابل استفاده است.
+- حالت VIP نام Service را به Virtual IP نگاشت می‌کند.
+- حالت DNSRR آدرس Taskها را به DNS Client می‌دهد و VIP استفاده نمی‌شود.
+
+```bash
+docker service create --name api --network app-net --endpoint-mode vip nginx
+docker service create --name api-dns --network app-net --endpoint-mode dnsrr nginx
+```
+
+## Publish و Routing Mesh
+```bash
+docker service create --name web --publish published=8080,target=80 nginx
+```
+حالت پیش‌فرض Ingress است؛ درخواست به پورت منتشرشده روی هر Node می‌تواند به Task مناسب هدایت شود. با `--publish mode=host` پورت فقط روی Node میزبان Task منتشر می‌شود.
+
+## پورت‌های Swarm
+- TCP 2377: مدیریت و کنترل Swarm.
+- TCP/UDP 7946: ارتباط و کشف Nodeها.
+- UDP 4789: ترافیک Overlay/VXLAN.
+این پورت‌ها را فقط بین Nodeهای مورداعتماد باز کنید.
+
+## عیب‌یابی
+```bash
+docker node ls
+docker network ls
+docker network inspect app-net
+docker service ps web
+docker service inspect web
+```
+Subnetهای هم‌پوشان، Firewall، MTU و دسترسی UDP 4789 از عوامل مهم خطای Overlay هستند.
