@@ -71,9 +71,8 @@ docker ps -a --filter label=com.docker.swarm.service.name=mystack_web
 ```bash
 docker ps
 docker ps -a
-docker ps --filter label=com.docker.swarm.node.id=NODE_ID
 ```
-فیلتر Label مربوط به Node را در صورت نیاز با Labelهای واقعی Container بررسی کنید؛ روش قابل اتکاتر برای Taskهای یک Node، `docker node ps NODE` روی Manager است.
+`docker ps` فقط Containerهای همان Host را نشان می‌دهد. برای دیدن Taskهای یک Node از `docker node ps NODE` روی Manager استفاده کنید.
 
 ## تفاوت Task و Container
 - **Service:** تعریف Desired State مانند Image و تعداد Replica.
