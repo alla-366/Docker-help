@@ -1,0 +1,18 @@
+# docker config inspect
+
+نمایش جزئیات Config در Docker Swarm؛ شامل Metadata و مشخصات Config.
+
+ساختار:
+docker config inspect [OPTIONS] CONFIG [CONFIG...]
+
+گزینه‌ها:
+-f, --format FORMAT    قالب‌بندی خروجی با قالب Go.
+--pretty               نمایش خروجی خواناتر.
+
+مثال:
+docker config inspect nginx_config
+docker config inspect --pretty nginx_config
+docker config inspect -f '{{.Spec.Name}}' nginx_config
+
+نکته:
+Config برای تنظیمات غیرحساس است. برای داده‌های محرمانه از Docker Secret استفاده کنید. این دستور روی Manager اجرا می‌شود.
