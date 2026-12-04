@@ -1,0 +1,33 @@
+دستور docker compose stats
+
+کاربرد:
+نمایش زنده آمار مصرف منابع کانتینرهای متعلق به سرویس‌های پروژه Docker Compose؛ مانند CPU، حافظه، شبکه و Block I/O.
+
+ساختار:
+docker compose stats [OPTIONS] [SERVICE...]
+
+آرگومان:
+SERVICE
+    نام یک یا چند سرویس تعریف‌شده در فایل Compose. در صورت حذف، آمار سرویس‌های پروژه نمایش داده می‌شود.
+
+گزینه‌های مهم:
+-a, --all
+    نمایش همه کانتینرها، از جمله کانتینرهای متوقف‌شده.
+--no-stream
+    نمایش آمار فقط یک‌بار.
+--no-trunc
+    نمایش شناسه کامل کانتینرها.
+--format
+    قالب‌بندی خروجی با قالب Go.
+
+مثال:
+docker compose stats
+docker compose stats web
+docker compose stats web db
+docker compose stats --no-stream
+docker compose stats --all
+
+نکته‌ها:
+- این دستور برای پایش سریع منابع کانتینرهای یک پروژه Compose کاربرد دارد.
+- برای مشاهده آمار همه کانتینرهای Docker، مستقل از پروژه Compose، از docker stats استفاده کنید.
+- برای مشاهده Processهای درون سرویس‌ها از docker compose top و برای مشاهده لاگ‌ها از docker compose logs استفاده کنید.
