@@ -1,0 +1,18 @@
+دستور docker compose stop
+
+کاربرد:
+متوقف‌کردن کانتینرهای سرویس‌های پروژه Compose بدون حذف کانتینرها.
+
+ساختار:
+docker compose stop [OPTIONS] [SERVICE...]
+
+گزینه‌های مهم:
+-t, --timeout SECONDS    مهلت توقف تمیز پیش از ارسال سیگنال نهایی
+
+مثال:
+docker compose stop
+docker compose stop web
+docker compose stop -t 20
+
+نکته:
+stop کانتینرها و شبکه‌ها/داده‌های پروژه را حذف نمی‌کند. برای شروع مجدد از docker compose start و برای توقف همراه با حذف منابع ساخته‌شده از docker compose down استفاده کنید.
