@@ -1,0 +1,28 @@
+دستور docker network ls
+
+کاربرد:
+نمایش شبکه‌های Docker روی میزبان.
+
+ساختار:
+docker network ls [OPTIONS]
+
+گزینه‌های مهم:
+-q, --quiet        نمایش فقط Network ID
+-f, --filter       فیلترکردن خروجی
+--no-trunc         نمایش شناسه کامل
+--format           قالب‌بندی خروجی
+
+فیلترهای رایج:
+driver=bridge      شبکه‌های bridge
+type=custom        شبکه‌های سفارشی
+name=NAME          فیلتر بر اساس نام
+scope=local        شبکه‌های محلی
+
+مثال:
+docker network ls
+docker network ls -q
+docker network ls --filter driver=bridge
+docker network ls --filter type=custom
+
+نکته:
+برای مشاهده جزئیات یک شبکه از docker network inspect و برای حذف آن از docker network rm استفاده کنید.
