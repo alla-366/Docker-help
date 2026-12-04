@@ -1,0 +1,32 @@
+# docker compose config
+
+اعتبارسنجی، Merge و نمایش پیکربندی نهایی Compose پس از اعمال فایل‌ها و متغیرهای محیطی.
+
+## Syntax
+```bash
+docker compose config [OPTIONS]
+```
+
+## گزینه‌های پرکاربرد
+- `-q, --quiet`: فقط اعتبارسنجی.
+- `--services`: نمایش Serviceها.
+- `--volumes`: نمایش Volumeها.
+- `--networks`: نمایش Networkها.
+- `--images`: نمایش Imageها.
+- `--profiles`: نمایش Profileها.
+- `--environment`: نمایش متغیرهای محیطی مورد استفاده برای Interpolation.
+- `--resolve-image-digests`: Resolve Imageها به Digest.
+- `--no-interpolate`: عدم جایگزینی متغیرها.
+- `-f FILE`: تعیین فایل Compose.
+
+## مثال
+```bash
+docker compose config
+docker compose config -q
+docker compose config --services
+docker compose config --images
+docker compose config --volumes
+docker compose -f compose.yaml -f compose.prod.yaml config
+```
+
+خروجی Config ممکن است مقادیر حساس را آشکار کند؛ آن را در Log یا مخزن عمومی منتشر نکنید.
