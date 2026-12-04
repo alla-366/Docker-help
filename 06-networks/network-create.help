@@ -1,0 +1,30 @@
+# docker network create
+
+ساخت Network برای اتصال Containerها.
+
+## Syntax
+```bash
+docker network create [OPTIONS] NETWORK
+```
+
+## گزینه‌های مهم
+- `--driver`: انتخاب Driver مانند bridge یا overlay.
+- `--attachable`: اجازه اتصال Container مستقل به Overlay.
+- `--internal`: محدودکردن ارتباط خارجی Network.
+- `--subnet`: تعیین Subnet.
+- `--gateway`: تعیین Gateway.
+- `--ip-range`: محدوده تخصیص IP.
+- `--ipv6`: فعال‌سازی IPv6.
+- `--label`: افزودن Metadata.
+- `-o, --opt`: گزینه‌های Driver.
+
+## مثال
+```bash
+docker network create app-net
+docker network create --driver bridge --subnet 172.25.0.0/16 backend
+docker network create --driver overlay app-overlay
+docker network create --driver overlay --attachable lab-overlay
+docker network create --internal private-net
+```
+
+Overlay برای استفاده چند Host در Swarm است. Subnet را با شبکه‌های موجود Host و زیرساخت هم‌پوشان انتخاب نکنید.
