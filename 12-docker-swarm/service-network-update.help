@@ -1,0 +1,29 @@
+# docker service update: Network Add / Remove
+
+افزودن یا حذف Network از Service موجود در Swarm.
+
+## افزودن
+```bash
+docker network create --driver overlay monitoring
+docker service update --network-add monitoring web
+```
+
+## افزودن با Alias
+```bash
+docker service update --network-add name=monitoring,alias=web-monitor web
+```
+
+## حذف
+```bash
+docker service update --network-rm monitoring web
+```
+
+## چند Network
+```bash
+docker service update \
+  --network-add frontend \
+  --network-add backend \
+  web
+```
+
+تغییر Network ممکن است باعث جایگزینی Taskها شود. Network باید از قبل وجود داشته باشد؛ پیش از حذف مطمئن شوید Service به آن وابستگی ندارد. برای بررسی از `docker service inspect` و `docker service ps` استفاده کنید.
