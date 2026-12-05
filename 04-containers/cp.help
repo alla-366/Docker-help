@@ -1,0 +1,69 @@
+دستور docker cp
+
+کاربرد:
+کپی فایل یا پوشه بین سیستم میزبان (Host) و یک کانتینر Docker. این دستور برای انتقال فایل به کانتینر یا بیرون آوردن فایل از آن استفاده می‌شود.
+
+ساختار:
+کپی از Host به Container:
+docker cp [OPTIONS] SRC_PATH CONTAINER:DEST_PATH
+
+کپی از Container به Host:
+docker cp [OPTIONS] CONTAINER:SRC_PATH DEST_PATH
+
+گزینه‌های مهم:
+-a, --archive
+    حفظ اطلاعات مالکیت و مجوزها تا حد ممکن هنگام کپی.
+
+-L, --follow-link
+    دنبال کردن symbolic link در مسیر مبدأ و کپی محتوای مقصد لینک.
+
+مثال‌ها:
+
+۱) کپی فایل از Host به Container:
+docker cp index.html web:/usr/share/nginx/html/
+
+۲) کپی فایل از Container به Host:
+docker cp web:/etc/nginx/nginx.conf .
+
+۳) کپی پوشه از Host به Container:
+docker cp ./website web:/usr/share/nginx/html/
+
+۴) کپی پوشه از Container به Host:
+docker cp web:/etc/nginx ./nginx-backup
+
+۵) کپی با مسیر مطلق در Host:
+docker cp ./config/app.conf web:/app/config/app.conf
+
+انتقال بین دو کانتینر:
+docker cp مستقیماً Container-to-Container را پشتیبانی نمی‌کند؛ یکی از دو سر کپی باید مسیر Host باشد. دو روش رایج وجود دارد:
+
+روش اول: انتقال از طریق Host (دو مرحله)
+docker cp source-container:/app/data.txt ./data.txt
+docker cp ./data.txt destination-container:/app/
+
+در این روش ابتدا فایل از کانتینر مبدأ روی Host کپی می‌شود و سپس از Host به کانتینر مقصد می‌رود. کانتینرها لازم نیست روی یک Network مشترک باشند.
+
+روش دوم: استفاده از Volume مشترک
+اگر دو کانتینر باید به‌طور مداوم به فایل‌های مشترک دسترسی داشته باشند، یک Volume مشترک به هر دو متصل کن. در این حالت فایل را در مسیر mountشده در کانتینر اول ایجاد یا کپی می‌کنی و کانتینر دوم همان داده را از Volume می‌خواند.
+نمونه ساخت Volume:
+docker volume create shared-data
+
+نمونه اتصال Volume به دو کانتینر:
+docker run -d --name app1 -v shared-data:/shared alpine sleep infinity
+docker run -d --name app2 -v shared-data:/shared alpine sleep infinity
+
+سپس می‌توان فایلی را از Host به مسیر مشترک یکی از کانتینرها کپی کرد:
+docker cp ./data.txt app1:/shared/data.txt
+
+و در کانتینر دوم آن را دید:
+docker exec app2 cat /shared/data.txt
+
+نکته‌ها:
+- docker cp برای انتقال فایل بین Host و Container است، نه انتقال مستقیم بین دو Container.
+- کانتینر مبدأ یا مقصد می‌تواند متوقف باشد؛ برای کپی معمولی لازم نیست در حال اجرا باشد.
+- مسیر نسبی Host نسبت به مسیر فعلی ترمینال تفسیر می‌شود.
+- مسیر Container نسبت به مسیر ریشه فایل‌سیستم همان کانتینر است؛ برای مسیر مقصدی که وجود ندارد، رفتار ایجاد مسیر به نوع مقصد و نسخه Docker بستگی دارد. بهتر است مسیر والد را از قبل ایجاد و بررسی کنی.
+- docker cp یک کپی لحظه‌ای انجام می‌دهد و همگام‌سازی دائمی ایجاد نمی‌کند.
+- برای اشتراک‌گذاری پایدار داده بین چند کانتینر از Volume استفاده کن.
+- برای فایل‌های بزرگ یا انتقال جریانی می‌توان از tar و docker exec نیز استفاده کرد؛ این روش پیشرفته‌تر است و به ابزارهای موجود در کانتینر و Shell میزبان وابسته است.
+- docker cp برخلاف bind mount، مسیر Host را به‌صورت زنده داخل کانتینر متصل نمی‌کند.
