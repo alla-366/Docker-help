@@ -1,0 +1,62 @@
+دستور docker commit
+
+کاربرد:
+ساخت یک Image جدید از وضعیت فعلی فایل‌سیستم و تنظیمات یک کانتینر. این دستور برای ذخیره یک Snapshot از تغییرات لایه قابل‌نوشتن کانتینر مفید است.
+
+ساختار:
+docker commit [OPTIONS] CONTAINER [REPOSITORY[:TAG]]
+
+گزینه‌های مهم:
+-a, --author
+    تعیین نویسنده Image.
+
+-m, --message
+    ثبت پیام توضیحی برای Commit.
+
+-c, --change
+    اعمال تغییرات پشتیبانی‌شده در تنظیمات Image، مشابه برخی دستورهای Dockerfile؛ مانند CMD، ENTRYPOINT، ENV، EXPOSE، LABEL، USER، VOLUME و WORKDIR.
+
+-p, --pause
+    Pause کردن کانتینر هنگام Commit. مقدار پیش‌فرض true است؛ با --pause=false می‌توان آن را غیرفعال کرد.
+
+مثال:
+docker commit -a "Amir" -m "Added nginx configuration" web my-nginx:v1
+
+تمرین عملی:
+
+۱) ساخت کانتینر:
+docker run -dit --name commit-lab ubuntu:24.04 bash
+
+۲) نصب curl داخل کانتینر:
+docker exec commit-lab bash -c "apt update && apt install -y curl"
+
+۳) ایجاد فایل:
+docker exec commit-lab bash -c "echo 'Docker Commit Lab' > /myfile.txt"
+
+۴) بررسی تغییرات:
+docker diff commit-lab
+
+۵) ساخت Image جدید:
+docker commit -a "Amir" -m "Installed curl and added myfile" commit-lab my-ubuntu:v1
+
+۶) بررسی Image:
+docker image ls
+
+۷) تست Image جدید:
+docker run --rm my-ubuntu:v1 cat /myfile.txt
+
+خروجی مورد انتظار:
+Docker Commit Lab
+
+نکات فنی:
+- docker commit از وضعیت کانتینر یک Image جدید می‌سازد و تغییرات لایه قابل‌نوشتن را ثبت می‌کند.
+- داده‌های Volume متصل به کانتینر در Image جدید ذخیره نمی‌شوند.
+- Commit کردن کانتینر جایگزین روش قابل‌تکرار و قابل‌ردیابی ساخت Image با Dockerfile نیست. برای Buildهای استاندارد و CI/CD، Dockerfile را ترجیح بده.
+- اطلاعات حساس مانند Password، Token و کلیدها را داخل لایه کانتینر قرار نده؛ ممکن است در Image حاصل باقی بمانند.
+- کانتینر به‌صورت پیش‌فرض هنگام Commit موقتاً Pause می‌شود تا احتمال ناسازگاری داده‌های در حال تغییر کاهش یابد.
+- برای دیدن Image ساخته‌شده از docker image ls استفاده کن.
+- برای مشاهده تاریخچه لایه‌های Image از docker image history استفاده کن.
+
+پاک‌سازی محیط تمرین:
+docker rm -f commit-lab
+docker image rm my-ubuntu:v1
