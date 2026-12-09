@@ -1,0 +1,22 @@
+# docker plugin enable
+
+فعال‌کردن Docker Engine Plugin نصب‌شده.
+
+## Syntax
+```bash
+docker plugin enable [OPTIONS] PLUGIN
+```
+
+## گزینه‌ها
+- `--timeout`: زمان انتظار برای فعال‌شدن Plugin، در نسخه‌های پشتیبان.
+
+## مثال
+```bash
+docker plugin ls
+docker plugin enable example/plugin:latest
+docker plugin inspect example/plugin:latest
+```
+
+## نکات
+- Plugin باید از قبل نصب شده باشد.
+- فعال‌کردن Plugin می‌تواند به آن اجازه دسترسی به قابلیت‌هایی مانند Storage یا Network بدهد؛ فقط Plugin مورداعتماد را فعال کن.
