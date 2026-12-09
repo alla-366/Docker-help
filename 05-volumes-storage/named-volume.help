@@ -1,0 +1,55 @@
+# Named Volume
+
+Named Volume یک فضای ذخیره‌سازی با نام مشخص است که Docker چرخه‌عمر و محل نگهداری آن را مدیریت می‌کند. این نوع Volume انتخاب رایج برای داده پایدار برنامه و دیتابیس است.
+
+## ساخت و اتصال
+~~~bash
+docker volume create postgres-data
+docker run -d --name db --mount type=volume,src=postgres-data,dst=/var/lib/postgresql/data postgres:17
+~~~
+
+فرم کوتاه:
+~~~bash
+docker run -d --name db -v postgres-data:/var/lib/postgresql/data postgres:17
+~~~
+
+## رفتارهای مهم
+- حذف Container به‌تنهایی Named Volume را حذف نمی‌کند.
+- چند Container می‌توانند یک Volume را Mount کنند؛ هماهنگی نوشتن و سازگاری داده بر عهده برنامه/فایل‌سیستم است.
+- اگر مقصد داخل Image خالی باشد، Docker معمولاً محتوای موجود مقصد را به Volume خالی Copy-up می‌کند.
+- برای غیرفعال‌کردن Copy-up از volume-nocopy استفاده کنید:
+~~~bash
+docker run --rm --mount type=volume,src=postgres-data,dst=/data,volume-nocopy alpine ls -la /data
+~~~
+
+## چرخه‌عمر
+~~~bash
+docker volume ls
+docker volume inspect postgres-data
+docker ps -a --filter volume=postgres-data
+docker volume rm postgres-data
+~~~
+
+حذف Volume فقط وقتی ممکن است که دیگر در استفاده نباشد. حذف Container و حذف Volume دو عملیات مستقل‌اند.
+
+## Named Volume در Compose
+~~~yaml
+services:
+  db:
+    image: postgres:17
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+volumes:
+  postgres-data:
+~~~
+
+Compose ممکن است نام فیزیکی را با پیشوند پروژه بسازد. برای نام ثابت از name و برای Volume ازپیش‌ساخته از external استفاده کنید.
+
+## نکات Production
+- Volume محلی معمولاً به همان Host وابسته است؛ انتقال Container به Host دیگر داده را خودکار منتقل نمی‌کند.
+- برای دیتابیس، Backup سازگار با دیتابیس و آزمون Restore ضروری است.
+- مسیر داده دیتابیس را به چند Instance مستقل Mount نکنید، مگر معماری رسمی دیتابیس آن را پشتیبانی کند.
+- نام‌گذاری و Labelگذاری استاندارد، عملیات نگهداری را امن‌تر می‌کند.
+
+## تمرین
+دو Container متوالی بسازید که هرکدام روی Volume مشترک فایل ایجاد/بخوانند. Container اول را حذف کنید و باقی‌ماندن داده در Container دوم را ثابت کنید.
