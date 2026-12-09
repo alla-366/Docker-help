@@ -1,0 +1,25 @@
+# docker plugin install
+
+نصب Docker Engine Plugin از Registry.
+
+## Syntax
+```bash
+docker plugin install [OPTIONS] PLUGIN [KEY=VALUE...]
+```
+
+## گزینه‌های مهم
+- `--alias`: تعیین نام مستعار برای Plugin.
+- `--disable`: نصب بدون فعال‌سازی خودکار.
+- `--grant-all-permissions`: تأیید همه مجوزهای درخواستی Plugin.
+
+## مثال
+```bash
+docker plugin install example/plugin:latest --disable
+docker plugin ls
+docker plugin inspect example/plugin:latest
+```
+
+## نکات امنیتی
+- Plugin می‌تواند به بخش‌هایی از میزبان دسترسی داشته باشد؛ آن را مانند کد دارای سطح دسترسی بالا در نظر بگیر.
+- ناشر، منبع، مجوزهای درخواستی و مستندات Plugin را پیش از نصب بررسی کن.
+- از `--grant-all-permissions` بدون بررسی دقیق مجوزها استفاده نکن.
