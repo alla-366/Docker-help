@@ -1,0 +1,45 @@
+# اجرای Docker بدون sudo و ملاحظات امنیتی
+
+## روش متداول: گروه docker
+پس از نصب Docker Engine، معمولاً گروهی به نام `docker` ایجاد می‌شود. افزودن کاربر به این گروه اجازه می‌دهد بدون `sudo` با Docker daemon ارتباط برقرار کند.
+
+## افزودن کاربر فعلی
+
+```bash
+sudo usermod -aG docker "$USER"
+```
+
+برای اعمال عضویت، از سیستم خارج و دوباره وارد شو؛ یا در یک Shell جدید گروه را فعال کن:
+
+```bash
+newgrp docker
+```
+
+بررسی گروه‌ها:
+
+```bash
+id
+groups
+```
+
+## تست
+
+```bash
+docker run hello-world
+```
+
+## هشدار امنیتی بسیار مهم
+عضویت در گروه `docker` عملاً امتیاز root-equivalent می‌دهد؛ چون کاربر می‌تواند از طریق daemon Containerهایی با دسترسی گسترده ایجاد کند و به منابع Host دسترسی پیدا کند.
+
+بنابراین:
+- کاربران ناشناس یا غیرقابل‌اعتماد را به گروه `docker` اضافه نکن.
+- دسترسی به `/var/run/docker.sock` را عمومی نکن.
+- Docker socket را به Containerهای غیرقابل‌اعتماد Mount نکن.
+- دسترسی به Docker daemon را مانند دسترسی مدیریتی Host کنترل کن.
+
+## اگر نمی‌خواهی کاربر دسترسی root-equivalent داشته باشد
+گروه docker راهکار کاهش سطح دسترسی نیست. گزینه‌هایی مثل Rootless Mode را بررسی کن؛ Rootless نیازمند پیش‌نیازها و محدودیت‌های خودش است.
+
+## منبع رسمی
+https://docs.docker.com/engine/install/linux-postinstall/
+https://docs.docker.com/engine/security/rootless/
