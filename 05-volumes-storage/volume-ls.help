@@ -1,26 +1,50 @@
-دستور docker volume ls
+# دستور docker volume ls
 
-کاربرد:
-فهرست‌کردن Docker Volumeهای موجود.
+فهرست Volumeهای در دسترس Docker Engine فعلی را نمایش می‌دهد.
 
-ساختار:
+## Syntax
+
+~~~bash
 docker volume ls [OPTIONS]
+~~~
 
-گزینه‌های مهم:
--q, --quiet        نمایش فقط نام Volumeها
--f, --filter       فیلترکردن خروجی
---format           قالب‌بندی خروجی
+## گزینه‌ها
 
-فیلترهای رایج:
-dangling=true      Volumeهایی که به کانتینری متصل نیستند
-driver=local       فیلتر بر اساس درایور
-name=DATA          فیلتر بر اساس نام
+- -q, --quiet: فقط نام Volumeها.
+- -f, --filter: فیلتر خروجی؛ قابل تکرار.
+- --format: قالب‌بندی خروجی با Go template.
+- --help: راهنمای نسخه نصب‌شده.
 
-مثال:
+## فیلترهای متداول
+
+- dangling=true|false: Volumeهای بدون ارجاع از Container.
+- driver=local: فیلتر بر اساس Driver.
+- name=PATTERN: فیلتر نام.
+- label=KEY یا label=KEY=VALUE: فیلتر Label.
+- label!=KEY یا label!=KEY=VALUE: عدم تطبیق Label، در نسخه‌های پشتیبانی‌شده.
+
+## مثال‌ها
+
+~~~bash
 docker volume ls
 docker volume ls -q
-docker volume ls --filter dangling=true
 docker volume ls --filter driver=local
+docker volume ls --filter dangling=true
+docker volume ls --filter label=environment=production
+docker volume ls --filter label!=keep
+docker volume ls --format '{{.Name}} {{.Driver}}'
+~~~
 
-نکته:
-حذف Volume با docker volume rm انجام می‌شود. قبل از حذف، وابستگی سرویس‌ها و داده‌های ذخیره‌شده را بررسی کنید.
+## نکته عملیاتی
+
+dangling یعنی Volume در حال حاضر به Container ارجاع ندارد؛ به معنی بی‌ارزش بودن داده نیست. ممکن است Volume داده دیتابیس یا فایل‌های لازم برای بازیابی داشته باشد.
+
+برای یافتن Containerهای متصل:
+
+~~~bash
+docker ps -a --filter volume=app-data
+~~~
+
+## تمرین
+
+سه Volume بسازید؛ به یکی Label با مقدار keep بدهید و فهرست را بر اساس Driver، Label و نام فیلتر کنید.
