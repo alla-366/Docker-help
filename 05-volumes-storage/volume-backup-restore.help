@@ -1,0 +1,42 @@
+# Backup و Restore کردن Docker Volume
+
+Volume جایگزین Backup نیست. Backup باید خارج از Volume، قابل‌اعتبارسنجی و قابل‌بازیابی باشد. برای دیتابیس، روش Native خود دیتابیس معمولاً از کپی خام فایل‌های در حال تغییر مطمئن‌تر است.
+
+## آماده‌سازی آزمایش
+~~~bash
+docker volume create app-data
+docker run --rm --mount type=volume,src=app-data,dst=/data alpine sh -c 'echo important-data >/data/hello.txt'
+mkdir -p "$PWD/backups"
+~~~
+
+## Backup با Container کمکی
+~~~bash
+docker run --rm   --mount type=volume,src=app-data,dst=/volume,readonly   --mount type=bind,src="$PWD/backups",dst=/backup   alpine sh -c 'tar -czf /backup/app-data.tar.gz -C /volume .'
+~~~
+
+## بررسی آرشیو
+~~~bash
+tar -tzf ./backups/app-data.tar.gz
+sha256sum ./backups/app-data.tar.gz
+~~~
+
+Checksum را در محل جداگانه و قابل‌اعتماد نگهداری کنید.
+
+## Restore به Volume جدید
+~~~bash
+docker volume create app-data-restore
+docker run --rm   --mount type=volume,src=app-data-restore,dst=/volume   --mount type=bind,src="$PWD/backups",dst=/backup,readonly   alpine sh -c 'tar -xzf /backup/app-data.tar.gz -C /volume'
+docker run --rm --mount type=volume,src=app-data-restore,dst=/data,readonly alpine cat /data/hello.txt
+~~~
+
+برای Restore روی Volume غیرخالی، مقصد را بررسی کنید؛ استخراج می‌تواند فایل‌های موجود را بازنویسی کند.
+
+## سازگاری داده
+- هنگام Backup از نوشتن برنامه جلوگیری کنید یا Snapshot سازگار تهیه کنید.
+- برای دیتابیس از ابزار رسمی Logical/Physical Backup همان محصول استفاده کنید.
+- Backup موفق فقط زمانی ثابت می‌شود که Restore را در محیط جداگانه آزمایش کرده باشید.
+- دسترسی آرشیو را محدود کنید؛ Backup ممکن است شامل داده شخصی یا Secret باشد.
+- رمزنگاری، نگهداری خارج از Host، Retention و آزمون دوره‌ای بازیابی را طراحی کنید.
+
+## تمرین
+از Volume آزمایشی Backup بگیرید، Volume دوم بسازید، Restore کنید و محتوای فایل را مقایسه کنید.
