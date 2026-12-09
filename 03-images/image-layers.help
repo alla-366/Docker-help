@@ -1,0 +1,62 @@
+# Image Layers و ارتباط آن‌ها با Build Cache
+
+## Layer چیست؟
+Docker Image معمولاً از چند لایهٔ فقط‌خواندنی (Read-only) تشکیل می‌شود. دستورهای مشخصی در Dockerfile مانند `RUN`، `COPY` و `ADD` می‌توانند لایه‌های فایل‌سیستمی ایجاد کنند. Imageهای مشتق‌شده می‌توانند لایه‌های مشترک داشته باشند و از ذخیره‌سازی تکراری جلوگیری کنند.
+
+هنگام اجرای Container، یک لایهٔ نوشتنی مخصوص همان Container روی لایه‌های Image قرار می‌گیرد. تغییرات runtime در این لایهٔ نوشتنی‌اند، نه در لایه‌های اصلی Image.
+
+## مشاهدهٔ تاریخچه و لایه‌ها
+```bash
+# تاریخچهٔ دستورها و اندازهٔ تغییرات هر لایه
+docker image history nginx:latest
+
+# نمایش کامل‌تر دستورهای سازنده
+docker image history --no-trunc nginx:latest
+
+# نمایش RootFS layer digests در metadata
+docker image inspect --format '{{json .RootFS.Layers}}' nginx:latest
+```
+
+## Layer با History چه تفاوتی دارد؟
+- `docker image history` تاریخچهٔ ایجاد Image را نمایش می‌دهد؛ از جمله مراحل و اندازهٔ تغییرات ثبت‌شده.
+- `RootFS.Layers` شناسه‌های لایه‌های فایل‌سیستم را در metadata نشان می‌دهد.
+- تعداد ردیف‌های History الزاماً با تعداد digestهای RootFS یکی نیست؛ همهٔ دستورهای Dockerfile الزاماً یک لایهٔ فایل‌سیستمی مستقل ایجاد نمی‌کنند.
+
+## Build Cache چیست؟
+Build Cache نتیجهٔ مراحل Build قبلی را نگه می‌دارد تا در Buildهای بعدی، مراحل معتبر دوباره اجرا نشوند. Cache با Layerهای نهایی Image مرتبط است، اما دقیقاً همان مفهوم نیست؛ به‌ویژه با BuildKit و Buildx که Cache را جداگانه مدیریت و صادر/وارد می‌کنند.
+
+## نکات بهینه‌سازی Dockerfile
+- دستورهایی که کمتر تغییر می‌کنند را معمولاً زودتر قرار بده تا Cache آن‌ها قابل استفاده بماند.
+- فایل‌های وابستگی را پیش از کپی کل سورس‌کد نصب کن؛ در صورت ثابت‌ماندن فایل وابستگی، مرحلهٔ نصب می‌تواند از Cache استفاده کند.
+- فایل‌های غیرضروری را با `.dockerignore` از Build Context حذف کن.
+- نصب و پاک‌سازی فایل‌های موقت را در یک مرحلهٔ مناسب انجام بده تا فایل اضافی در لایهٔ نهایی باقی نماند.
+- برای کاهش حجم Image از Multi-stage Build استفاده کن.
+
+## مثال مفهومی
+```dockerfile
+FROM python:3.12-slim
+WORKDIR /app
+
+# وابستگی‌ها تا زمانی که requirements.txt تغییر نکرده Cache می‌شوند
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+# تغییرات کد برنامه فقط مراحل بعد از این نقطه را بی‌اعتبار می‌کند
+COPY . .
+CMD ["python", "app.py"]
+```
+
+## پاک‌سازی Cache
+Cache ساخت را با Imageهای بلااستفاده اشتباه نگیر:
+```bash
+docker builder du
+docker builder prune
+```
+در Buildx ممکن است Cache متعلق به Builderهای مختلف باشد:
+```bash
+docker buildx ls
+docker buildx du
+docker buildx prune
+```
+
+برای جزئیات، فایل‌های پوشهٔ `07-dockerfile-build` را هم مطالعه کن.
