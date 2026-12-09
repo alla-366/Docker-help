@@ -1,0 +1,19 @@
+# docker plugin push
+
+ارسال Docker Plugin به Registry برای انتشار و استفاده در محیط‌های دیگر.
+
+## Syntax
+```bash
+docker plugin push PLUGIN
+```
+
+## مثال
+```bash
+docker plugin ls
+docker plugin push example/plugin:1.0
+```
+
+## نکات
+- برای Push به Registry خصوصی، ابتدا احراز هویت مناسب انجام بده.
+- نام Plugin باید با مقصد Registry و ساختار نام‌گذاری مورد انتظار سازگار باشد.
+- این دستور با `docker image push` متفاوت است؛ Plugin و Image معمولی دو نوع Artifact متفاوت‌اند.
