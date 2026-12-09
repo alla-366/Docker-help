@@ -1,0 +1,37 @@
+# docker pull
+
+دریافت Image از یک Registry و ذخیره آن در Docker Engine محلی. این دستور Container ایجاد یا اجرا نمی‌کند.
+
+## Syntax
+```bash
+docker pull [OPTIONS] NAME[:TAG|@DIGEST]
+```
+
+اگر Registry مشخص نشود، Docker Hub به‌صورت پیش‌فرض استفاده می‌شود. اگر Tag مشخص نشود، Tag پیش‌فرض `latest` در نظر گرفته می‌شود.
+
+## گزینه‌های مهم
+- `-a, --all-tags`: دریافت تمام Tagهای Repository.
+- `--platform`: تعیین پلتفرم، مانند `linux/amd64`.
+- `-q, --quiet`: کاهش خروجی ترمینال.
+
+## مثال‌ها
+```bash
+docker pull nginx
+docker pull nginx:1.27
+docker pull ghcr.io/owner/image:1.0
+docker pull --all-tags nginx
+docker pull --platform linux/amd64 nginx
+docker pull --quiet nginx
+```
+
+## بررسی نتیجه
+```bash
+docker image ls
+docker image inspect nginx:1.27
+```
+
+## نکات
+- برای اجرای Image دریافت‌شده از `docker run` استفاده می‌شود.
+- برای استقرار قابل‌پیش‌بینی، Tag مشخص یا Digest را انتخاب کن؛ `latest` الزاماً جدیدترین نسخه پایدار نیست.
+- برای Repository خصوصی ممکن است ابتدا به `docker login` نیاز داشته باشی.
+- دریافت Image با Push کردن آن به Registry متفاوت است.
