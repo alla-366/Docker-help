@@ -1,0 +1,28 @@
+# گزینه‌های عمومی Docker CLI
+
+گزینه‌های عمومی CLI قبل از نام زیر‌دستور قرار می‌گیرند و روی نحوه اتصال یا اجرای همان فرمان اثر می‌گذارند.
+
+## گزینه‌های پرکاربرد
+- `--context, -c`: انتخاب Context برای همان فرمان.
+- `--host, -H`: تعیین مستقیم Socket یا Endpoint مربوط به Docker Engine.
+- `--debug, -D`: فعال‌کردن خروجی Debug در CLI.
+- `--log-level`: تعیین سطح Log کلاینت، مانند `debug`، `info`، `warn`، `error` و `fatal`.
+- `--config`: تعیین مسیر پوشه تنظیمات Docker CLI.
+- `--tls`، `--tlscacert`، `--tlscert`، `--tlskey` و `--tlsverify`: تنظیم اتصال TLS در سناریوهای مربوط.
+
+## مثال
+```bash
+docker --context staging ps
+docker --host unix:///var/run/docker.sock info
+docker --debug version
+docker --config /home/user/.docker-alt context ls
+```
+
+## نکات
+- گزینه‌های عمومی باید پیش از زیر‌دستور قرار بگیرند.
+- `--context` و `--host` را برای مقصدهای متفاوت با دقت استفاده کن؛ Context معمولاً روش خواناتر برای مدیریت چند Engine است.
+- از اتصال TCP بدون TLS و احراز هویت برای Docker API استفاده نکن.
+- برای فهرست کامل گزینه‌ها در نسخه نصب‌شده:
+```bash
+docker --help
+```
