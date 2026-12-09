@@ -1,0 +1,68 @@
+# Docker Engine و معماری آن
+
+## هدف
+شناخت اجزای اصلی Docker پیش از نصب و عیب‌یابی آن.
+
+## Docker Engine چیست؟
+Docker Engine بستر اجرای Containerهاست. در معماری معمول Linux از یک مدل Client–Server استفاده می‌کند؛ ابزار CLI درخواست را به Docker daemon می‌فرستد و daemon عملیات مربوط به Image، Container، Network و Volume را مدیریت می‌کند.
+
+## اجزای اصلی
+
+### 1. Docker Client
+ابزاری است که کاربر با آن فرمان می‌دهد؛ معمولاً دستور `docker`.
+Client درخواست‌ها را از طریق Docker API به daemon می‌فرستد. Client و daemon لازم نیست روی یک ماشین باشند.
+
+### 2. Docker Daemon (`dockerd`)
+سرویس پس‌زمینه‌ای که API را ارائه می‌کند و منابع Docker را مدیریت می‌کند؛ از جمله ساخت و اجرای Container، شبکه و Volume.
+
+### 3. Docker Engine API
+رابط HTTP برای ارتباط Client و daemon. ارتباط محلی معمولاً از طریق Unix socket و ارتباط راه‌دور می‌تواند از طریق TCP با پیکربندی امن انجام شود.
+
+### 4. containerd و runc
+- `containerd`: چرخه عمر Container و عملیات سطح پایین‌تر مربوط به اجرای Container را مدیریت می‌کند.
+- `runc`: Runtime سطح پایین OCI که برای ایجاد و اجرای محیط ایزوله Container به کار می‌رود.
+
+## مسیر ساده یک فرمان
+
+```text
+User
+ |
+ v
+docker CLI (Client)
+ |
+ | Docker API
+ v
+dockerd (Daemon)
+ |
+ v
+containerd
+ |
+ v
+runc
+ |
+ v
+Container process
+```
+
+این نمودار ساده‌شده است؛ جزئیات داخلی و مسیر بعضی عملیات بسته به نسخه و قابلیت‌ها متفاوت است.
+
+## بررسی اجزا
+
+```bash
+docker version
+docker info
+systemctl status docker
+systemctl status containerd
+```
+
+- `docker version` اطلاعات Client و Server را جداگانه نشان می‌دهد.
+- اگر بخش Server نمایش داده نشود، Client نتوانسته با daemon ارتباط برقرار کند.
+- `docker info` وضعیت کلی Engine را نمایش می‌دهد.
+
+## نکات فنی و امنیتی
+- دسترسی به Docker socket عملاً اختیار بسیار بالایی روی Docker Host می‌دهد.
+- قرار دادن Docker API روی TCP بدون احراز هویت و TLS مناسب خطرناک است.
+- Docker CLI خود Containerها را اجرا نمی‌کند؛ درخواست را به daemon می‌فرستد.
+
+## منبع رسمی
+https://docs.docker.com/engine/
