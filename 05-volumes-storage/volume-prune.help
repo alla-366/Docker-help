@@ -51,3 +51,13 @@ docker volume prune --filter 'label!=keep'
 - پیش از prune، سرویس‌ها، سیاست نگهداری، Snapshot و نیاز بازیابی را بررسی کنید.
 - Label قفل حفاظتی نیست.
 - Context فعال را پیش از هر عملیات مخرب بررسی کنید.
+
+## تمرین کنترل‌شده
+
+1. سه Volume آزمایشی بسازید؛ به یکی Label با مقدار keep بدهید.
+2. یک Container را به Volume دوم متصل کنید تا dangling نباشد.
+3. با ls و filter، Volumeهای هدف را شناسایی کنید.
+4. در محیط آزمایشگاهی رفتار prune پیش‌فرض و --all را مقایسه کنید.
+5. نتیجه را با Volumeهای باقی‌مانده و Inspect بررسی کنید.
+
+هیچ‌گاه این تمرین را روی Docker Context یا داده Production اجرا نکنید.
