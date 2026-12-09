@@ -1,0 +1,69 @@
+# مدیریت سرویس Docker با systemd
+
+## سرویس‌های اصلی
+در نصب متداول Docker Engine روی Linux:
+- `docker.service`: سرویس Docker daemon یعنی `dockerd`.
+- `containerd.service`: سرویس containerd که چرخه عمر Container را پشتیبانی می‌کند.
+
+## مشاهده وضعیت
+
+```bash
+sudo systemctl status docker
+sudo systemctl status containerd
+```
+
+## شروع، توقف و راه‌اندازی مجدد
+
+```bash
+sudo systemctl start docker
+sudo systemctl stop docker
+sudo systemctl restart docker
+```
+
+توقف Docker ممکن است روی Containerهای در حال اجرا و عملیات جاری اثر بگذارد؛ در سرور عملیاتی قبل از آن اثر سرویس را بررسی کن.
+
+## فعال‌سازی هنگام Boot
+
+```bash
+sudo systemctl enable docker
+sudo systemctl enable --now docker
+```
+
+## غیرفعال‌سازی هنگام Boot
+
+```bash
+sudo systemctl disable docker
+```
+
+## بررسی لاگ‌ها
+
+```bash
+sudo journalctl -u docker
+sudo journalctl -u docker -n 100 --no-pager
+sudo journalctl -u docker -f
+```
+
+برای لاگ containerd:
+
+```bash
+sudo journalctl -u containerd -n 100 --no-pager
+```
+
+## بررسی فایل‌های Unit
+
+```bash
+systemctl cat docker
+systemctl show docker
+```
+
+## نکته عیب‌یابی
+اگر Docker بالا نمی‌آید:
+1. وضعیت سرویس را ببین.
+2. لاگ daemon را بررسی کن.
+3. خطاهای فایل پیکربندی `/etc/docker/daemon.json` را بررسی کن.
+4. وضعیت فضای دیسک، مجوزها و containerd را بررسی کن.
+
+پس از تغییر فایل‌های پیکربندی daemon، در صورت نیاز سرویس را با احتیاط Restart کن.
+
+## منبع
+https://docs.docker.com/engine/daemon/
