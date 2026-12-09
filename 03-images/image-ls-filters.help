@@ -1,0 +1,60 @@
+# فیلترها و خروجی پیشرفتهٔ docker image ls
+
+## کاربرد
+فیلترکردن فهرست Imageهای محلی برای پیدا کردن Imageهای مشخص، Imageهای بدون Tag، Imageهای قدیمی یا Imageهای دارای Label.
+
+## ساختار
+```bash
+docker image ls [OPTIONS] [REPOSITORY[:TAG]]
+```
+
+## فیلترهای پرکاربرد
+| فیلتر | کاربرد |
+|---|---|
+| `reference` | تطبیق نام Repository و Tag با الگوی مشخص |
+| `dangling` | نمایش Imageهای dangling با مقدار true یا false |
+| `before` | Imageهای ساخته‌شده قبل از Image مرجع |
+| `since` | Imageهای ساخته‌شده بعد از Image مرجع |
+| `label` | Imageهای دارای Label مشخص |
+| `until` | Imageهای ایجادشده پیش از زمان نسبی یا تاریخ مشخص؛ پشتیبانی دقیق را با نسخهٔ CLI بررسی کن |
+
+## مثال‌ها
+```bash
+# فقط Imageهای nginx
+docker image ls nginx
+
+# Tagهایی که با الگوی مشخص مطابقت دارند
+docker image ls --filter "reference=nginx:*"
+
+# Imageهای dangling
+docker image ls --filter "dangling=true"
+
+# Imageهایی که dangling نیستند
+docker image ls --filter "dangling=false"
+
+# Imageهای ساخته‌شده پیش از Image مرجع
+docker image ls --filter "before=nginx:latest"
+
+# Imageهای دارای Label
+docker image ls --filter "label=team=platform"
+
+# فقط شناسه‌ها
+docker image ls -q --filter "dangling=true"
+```
+
+## قالب‌بندی خروجی
+```bash
+docker image ls --format "table {{.Repository}}\\t{{.Tag}}\\t{{.ID}}\\t{{.Size}}"
+docker image ls --format "{{.ID}} {{.Repository}}:{{.Tag}}"
+```
+
+فیلدهای رایج قالب شامل `Repository`، `Tag`، `ID`، `CreatedSince`، `CreatedAt`، `Size` و در صورت درخواست `Digest` هستند. برای جزئیات متناسب با نسخهٔ نصب‌شده:
+```bash
+docker image ls --help
+```
+
+## نکته‌ها
+- فیلترها را می‌توان با هم ترکیب کرد؛ نتیجه باید همهٔ شرایط فیلترشده را برآورده کند.
+- `reference` برای جست‌وجوی نام و Tag است؛ جایگزین جست‌وجوی محتویات Image نیست.
+- خروجی `-q` برای ساخت فهرست شناسه‌ها در اسکریپت‌ها مفید است؛ قبل از استفادهٔ آن در عملیات حذف، نتیجه را بازبینی کن.
+- `docker image ls` فقط Imageهای محلی را نشان می‌دهد، نه تمام Tagهای موجود در Registry.
