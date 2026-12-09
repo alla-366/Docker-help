@@ -1,0 +1,79 @@
+# نصب Docker Engine روی Debian
+
+## روش پیشنهادی
+استفاده از APT Repository رسمی Docker.
+
+## 1. بررسی سیستم
+
+```bash
+cat /etc/os-release
+dpkg --print-architecture
+```
+
+نسخه Debian و معماری باید در فهرست پشتیبانی رسمی Docker باشند.
+
+## 2. بررسی بسته‌های متعارض
+
+```bash
+dpkg -l | grep -E 'docker.io|docker-compose|docker-doc|docker-buildx|podman-docker|containerd|runc'
+```
+
+در صورت وجود بسته‌های متعارض، پیش از حذف اثر آن‌ها روی سرویس‌ها و داده‌های موجود را بررسی کن.
+
+## 3. نصب ابزارها و کلید GPG رسمی
+
+```bash
+sudo apt update
+sudo apt install ca-certificates curl
+sudo install -m 0755 -d /etc/apt/keyrings
+sudo curl -fsSL https://download.docker.com/linux/debian/gpg -o /etc/apt/keyrings/docker.asc
+sudo chmod a+r /etc/apt/keyrings/docker.asc
+```
+
+## 4. افزودن Repository
+
+```bash
+sudo tee /etc/apt/sources.list.d/docker.sources <<EOF
+Types: deb
+URIs: https://download.docker.com/linux/debian
+Suites: $(. /etc/os-release && echo "$VERSION_CODENAME")
+Components: stable
+Architectures: $(dpkg --print-architecture)
+Signed-By: /etc/apt/keyrings/docker.asc
+EOF
+```
+
+سپس:
+
+```bash
+sudo apt update
+```
+
+در Debian testing یا توزیع‌های مشتق‌شده ممکن است لازم باشد codename را مطابق دستورالعمل رسمی Docker به‌صورت دستی تعیین کنی. پشتیبانی توزیع مشتق‌شده را فرض نکن.
+
+## 5. نصب Docker Engine و افزونه‌ها
+
+```bash
+sudo apt install docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+```
+
+## 6. فعال‌سازی و تست
+
+```bash
+sudo systemctl enable --now docker
+sudo systemctl status docker
+sudo docker run hello-world
+```
+
+## عیب‌یابی
+
+```bash
+sudo journalctl -u docker -n 100 --no-pager
+sudo systemctl status containerd
+```
+
+## نکته امنیتی
+عضویت در گروه `docker` به کاربر امتیاز بسیار بالایی روی Host می‌دهد. پیش از تنظیم دسترسی بدون sudo، مستند امنیت پس از نصب را بخوان.
+
+## منبع رسمی
+https://docs.docker.com/engine/install/debian/
