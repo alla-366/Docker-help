@@ -1,0 +1,61 @@
+# به‌روزرسانی و حذف Docker Engine
+
+## به‌روزرسانی در Ubuntu و Debian
+ابتدا فهرست بسته‌ها را تازه کن، سپس بسته‌های Docker را از Repository رسمی ارتقا بده:
+
+```bash
+sudo apt update
+sudo apt install --only-upgrade docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+```
+
+برای مشاهده نسخه‌های در دسترس:
+
+```bash
+apt list --all-versions docker-ce
+```
+
+## به‌روزرسانی در RHEL و Fedora و دیگر سیستم‌های RPM
+پس از تنظیم Repository رسمی:
+
+```bash
+sudo dnf upgrade docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+```
+
+نام بسته‌ها و روش دقیق را با دستورالعمل همان توزیع تطبیق بده.
+
+## حذف بسته‌ها در Ubuntu و Debian
+
+```bash
+sudo apt purge docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin docker-ce-rootless-extras
+```
+
+حذف فایل Repository و کلید (در صورت وجود):
+
+```bash
+sudo rm -f /etc/apt/sources.list.d/docker.sources
+sudo rm -f /etc/apt/keyrings/docker.asc
+sudo apt update
+```
+
+## حذف بسته‌ها در سیستم‌های RPM
+
+```bash
+sudo dnf remove docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin docker-ce-rootless-extras
+```
+
+## داده‌ها به‌صورت خودکار حذف نمی‌شوند
+حذف بسته‌های Docker معمولاً به معنی حذف خودکار Imageها، Containerها، Volumeها و فایل‌های پیکربندی نیست.
+
+داده‌های Docker معمولاً در مسیرهایی مانند این قرار دارند:
+- `/var/lib/docker`
+- `/var/lib/containerd`
+
+## هشدار جدی درباره پاک‌سازی داده‌ها
+حذف این مسیرها می‌تواند Imageها، Containerها، Volumeها و داده‌های محلی را برای همیشه از بین ببرد. این کار بخشی از Uninstall عادی نیست.
+
+فقط اگر عمداً قصد پاک‌سازی کامل داری، از داده‌ها Backup بگیر، مطمئن شو به آن‌ها نیاز نداری و سپس طبق مستند رسمی و سیاست نگهداری داده محیط خود عمل کن. این فایل عمداً فرمان حذف بازگشت‌ناپذیر داده‌ها را به‌عنوان مرحله عادی نصب ارائه نمی‌کند.
+
+## منبع رسمی
+https://docs.docker.com/engine/install/ubuntu/
+https://docs.docker.com/engine/install/debian/
+https://docs.docker.com/engine/install/rhel/
