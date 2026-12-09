@@ -1,0 +1,28 @@
+# docker context use
+
+تعیین Context پیش‌فرض Docker CLI. این انتخاب در پیکربندی کاربر ذخیره می‌شود و در ترمینال‌ها و نشست‌های بعدی نیز اثر دارد.
+
+## Syntax
+```bash
+docker context use CONTEXT
+```
+
+## مثال
+```bash
+docker context ls
+docker context use staging
+docker context show
+docker info
+docker context use default
+```
+
+## تفاوت با --context
+برای اجرای فقط یک دستور روی Context مشخص، بدون تغییر Context پیش‌فرض:
+```bash
+docker --context staging ps
+```
+
+## نکات
+- `DOCKER_CONTEXT` می‌تواند انتخاب ذخیره‌شده با `context use` را در همان محیط Shell Override کند.
+- تغییر Context، Container یا Imageها را جابه‌جا نمی‌کند؛ فقط مقصد درخواست‌های CLI را تغییر می‌دهد.
+- قبل از اجرای عملیات حذف یا تغییر، با `docker context show` مقصد را کنترل کن.
