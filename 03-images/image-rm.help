@@ -1,7 +1,7 @@
 # docker image rm
 
 ## کاربرد
-حذف یک یا چند Image از Docker Host.
+حذف یک یا چند Image یا Tag از Docker Engine محلی.
 
 ## ساختار
 ```bash
@@ -9,15 +9,19 @@ docker image rm [OPTIONS] IMAGE [IMAGE...]
 docker rmi [OPTIONS] IMAGE [IMAGE...]
 ```
 
+## نام‌های معادل
+- `docker image rm`: شکل گروه‌بندی‌شده و خواناتر.
+- `docker rmi`: شکل کوتاه و قدیمی‌تر همان دستور؛ قابلیت جداگانه‌ای ندارد.
+
 ## گزینه‌های مهم
 | گزینه | کاربرد |
 |---|---|
-| `-f, --force` | تلاش برای حذف اجباری Image |
-| `--no-prune` | والدهای بدون تگ را حذف نکن (در صورت پشتیبانی نسخه) |
+| `-f, --force` | حذف اجباری ارجاع Image؛ ممکن است Tagها یا ارجاع‌های وابسته را تحت‌تأثیر قرار دهد |
+| `--no-prune` | جلوگیری از حذف والدهای بدون Tag؛ در نسخه‌هایی که این گزینه را پشتیبانی می‌کنند |
 
 ## مثال‌ها
 ```bash
-# حذف Image با نام و تگ
+# حذف با نام و Tag
 docker image rm nginx:latest
 
 # حذف با Image ID
@@ -26,12 +30,17 @@ docker image rm a1b2c3d4e5f6
 # حذف چند Image
 docker image rm nginx:latest redis:latest
 
-# درخواست حذف اجباری
-docker image rm -f nginx:latest
+# شکل کوتاه
+docker rmi alpine:latest
+
+# حذف اجباری؛ با احتیاط
+docker image rm -f myapp:old
 ```
 
 ## نکته‌ها
-- اگر Container وابسته‌ای وجود داشته باشد، حذف Image ممکن است به دلیل وابستگی انجام نشود.
-- گزینه `-f` محدودیت‌های حذف را دور می‌زند، اما Containerها را حذف نمی‌کند.
-- این دستور Imageهای مشخص‌شده را هدف می‌گیرد؛ در مقابل، `docker image prune` برای پاک‌سازی Imageهای بلااستفاده است.
-- نام کوتاه این دستور `docker rmi` است.
+- اگر کانتینری به Image وابسته باشد، حذف عادی ممکن است رد شود؛ ابتدا وابستگی را بررسی کن.
+- `-f` کانتینر وابسته را حذف نمی‌کند و جایگزین مدیریت صحیح کانتینرها نیست.
+- اگر یک Image چند Tag داشته باشد، حذف یک Tag لزوماً دادهٔ Image را حذف نمی‌کند؛ ممکن است Tagهای دیگر همچنان به همان Image ID اشاره کنند.
+- حذف محلی Image آن را از Docker Hub یا Registry حذف نمی‌کند.
+- برای پاک‌سازی Imageهای بلااستفاده از `docker image prune` استفاده می‌شود؛ این دستور با حذف Image مشخص‌شده فرق دارد.
+- برای دیدن Imageهای محلی: `docker image ls`.
