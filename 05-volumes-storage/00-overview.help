@@ -1,0 +1,42 @@
+# راهنمای مسیر 05: Volumes و Storage
+
+این پوشه به ذخیره‌سازی پایدار و موقت در Docker می‌پردازد. قبل از استفاده در محیط واقعی، تفاوت Mountها و چرخه‌عمر داده را درک کنید.
+
+## مسیر پیشنهادی مطالعه
+
+1. **مبانی Mount**: `mount-types-run.help`
+2. **Named و Anonymous**: `named-volume.help` و `anonymous-volume.help`
+3. **Bind و tmpfs**: `bind-mount.help` و `tmpfs-mount.help`
+4. **مدیریت Volume**: `volume-create.help`، `volume-ls.help`، `volume-inspect.help`، `volume-rm.help` و `volume-prune.help`
+5. **چرخه‌عمر و اشتراک**: `volume-lifecycle.help` و `volume-sharing.help`
+6. **عملیات حرفه‌ای**: `volume-drivers.help`، `volume-permissions.help` و `volume-backup-restore.help`
+7. **Compose**: `compose-volumes.help`
+
+## انتخاب نوع Storage
+
+| نیاز | گزینه معمول |
+|---|---|
+| داده پایدار برنامه/دیتابیس روی یک Docker Host | Named Volume |
+| فایل‌های مشخص Host، کد و تنظیمات | Bind Mount |
+| داده کوتاه‌عمر و موقت | tmpfs |
+| اتصال به Storage خاص یا شبکه‌ای | Volume Driver سازگار |
+
+این جدول نقطه شروع است، نه جایگزین بررسی نیازهای برنامه، Driver و پلتفرم.
+
+## اصول ایمنی
+
+- Volume با Backup یکی نیست؛ Restore را نیز عملاً آزمایش کنید.
+- dangling بودن به معنی بی‌ارزش بودن داده نیست.
+- قبل از `docker volume rm`، `docker volume prune` یا `docker compose down -v`، Context، مصرف‌کننده‌ها و Backup را بررسی کنید.
+- مسیرهای Host حساس را به Container غیرقابل‌اعتماد Mount نکنید.
+- از اجرای برنامه با Root و مجوزهای بیش‌ازحد برای دور زدن Permission خودداری کنید.
+- Volume محلی به‌طور خودکار بین Docker Hostها جابه‌جا یا مشترک نمی‌شود.
+- دیتابیس را بدون پشتیبانی رسمی محصول روی Volume مشترک به چند Writer مستقل متصل نکنید.
+
+## آزمایشگاه پیشنهادی
+
+با داده غیرواقعی یک Named Volume بسازید، فایل در آن بنویسید، آن را به Container دوم متصل کنید، Backup بگیرید و روی Volume جدید Restore کنید. سپس تفاوت Bind Mount، Anonymous Volume و tmpfs را با حذف Container بررسی کنید.
+
+## راهنمای نسخه
+
+برخی گزینه‌ها و رفتارها به نسخه Docker Engine، Compose، سیستم‌عامل و Volume Driver وابسته‌اند. برای گزینه‌های دقیق، `docker volume --help`، `docker volume create --help`، `docker volume prune --help` و `docker run --help` را روی همان محیط اجرا بررسی کنید.
