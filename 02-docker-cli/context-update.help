@@ -1,0 +1,23 @@
+# docker context update
+
+به‌روزرسانی توضیحات یا تنظیمات Endpoint یک Docker Context موجود.
+
+## Syntax
+```bash
+docker context update [OPTIONS] CONTEXT
+```
+
+## گزینه‌های مهم
+- `--description`: تغییر توضیح Context.
+- `--docker`: تغییر تنظیمات Docker endpoint.
+
+## مثال
+```bash
+docker context update staging --description "Staging Docker Engine"
+docker context update staging --docker host=ssh://user@server.example.com
+docker context inspect staging
+```
+
+## نکات
+- تغییر Endpoint باعث می‌شود دستورهای بعدی به مقصد جدید متصل شوند؛ قبل از استفاده، آن را با `inspect` بررسی کن.
+- این دستور تنظیمات اتصال CLI را تغییر می‌دهد، نه تنظیمات یا منابع خود Engine مقصد.
