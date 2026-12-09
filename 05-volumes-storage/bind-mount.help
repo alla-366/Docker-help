@@ -1,0 +1,53 @@
+# Bind Mount
+
+Bind Mount یک مسیر مشخص از Host را در مسیر دلخواه Container در دسترس قرار می‌دهد. مسیر و داده‌ها متعلق به Host هستند؛ Docker آن‌ها را Mount می‌کند.
+
+## فرم پیشنهادی --mount
+~~~bash
+mkdir -p ./web
+echo 'hello' > ./web/index.html
+docker run --rm --mount type=bind,src="$PWD/web",dst=/usr/share/nginx/html,readonly -p 8080:80 nginx
+~~~
+
+## فرم کوتاه -v
+~~~bash
+docker run --rm -v "$PWD/web:/usr/share/nginx/html:ro" -p 8080:80 nginx
+~~~
+
+در فرم -v، مسیر مبدأ ناموجود در بسیاری از حالت‌ها به‌صورت Directory ساخته می‌شود؛ در --mount معمولاً خطا می‌گیرید. برای جلوگیری از اشتباه تایپی --mount را ترجیح دهید.
+
+## گزینه‌ها
+- type=bind: نوع Mount.
+- src/source: مسیر Host.
+- dst/target: مسیر Container.
+- readonly/ro: فقط‌خواندنی.
+- bind-propagation: رفتار انتشار Mountهای تو‌در‌تو در Linux.
+- bind-create-src: در نسخه‌های پشتیبانی‌شده کنترل ایجاد مسیر مبدأ.
+
+فرم کوتاه -v HOST:CONTAINER:ro است. مسیرهای دارای فاصله را Quote کنید.
+
+## Read-only و امنیت
+- تنظیمات، گواهی‌ها و فایل‌های موردنیاز را فقط‌خواندنی Mount کنید.
+- Mount نوشتنی به Container اجازه تغییر همان مسیر Host را می‌دهد.
+- کل /، Home، کلید خصوصی یا /var/run/docker.sock را بدون نیاز و کنترل دقیق Mount نکنید.
+- Read-only بودن Mount مانع تغییر فایل از مسیر دیگری روی Host نمی‌شود.
+
+## نکات Linux
+- مالکیت و مجوز UID/GID روی Host مهم‌اند.
+- روی Hostهای SELinux، Label امنیتی مسیر ممکن است مانع دسترسی شود؛ گزینه‌های z و Z را فقط با درک تفاوت اشتراک و انحصار و طبق سیاست سیستم استفاده کنید.
+- bind-propagation برای Mountهای تو‌در‌تو است و روی همه محیط‌ها یکسان نیست.
+
+## Docker Desktop و عملکرد
+Bind Mount در Docker Desktop از لایه اشتراک فایل Host عبور می‌کند؛ حجم زیاد فایل‌های کوچک ممکن است از Named Volume کندتر باشد. برای داده دیتابیس و I/O سنگین، Volume بومی Docker را ارزیابی کنید.
+
+## عیب‌یابی
+~~~bash
+docker inspect CONTAINER --format '{{json .Mounts}}'
+ls -ld /host/path
+stat /host/path
+~~~
+
+اگر فایل‌های Image ناپدید شدند، Bind Mount روی مقصد آن‌ها را پوشانده است. برای Permission denied، UID/GID، مجوز Host، SELinux و Read-only را بررسی کنید.
+
+## تمرین
+پوشه‌ای روی Host بسازید، فایل داخلش قرار دهید، آن را Read-only در Nginx Mount کنید و از Host تغییر فایل را ببینید. سپس تلاش کنید از Container فایل را تغییر دهید.
