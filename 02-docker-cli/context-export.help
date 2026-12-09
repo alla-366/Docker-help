@@ -1,0 +1,19 @@
+# docker context export
+
+Export کردن تنظیمات یک Context به فایل یا خروجی استاندارد تا بتوان آن را در Docker CLI دیگری Import کرد.
+
+## Syntax
+```bash
+docker context export [OPTIONS] CONTEXT [FILE|-]
+```
+
+## مثال
+```bash
+docker context export staging
+docker context export staging staging.dockercontext
+```
+
+## نکات
+- اگر نام فایل داده نشود، Docker نام فایل پیش‌فرض را بر اساس Context انتخاب می‌کند.
+- فایل Exportشده را مانند اطلاعات پیکربندی زیرساخت نگهداری کن؛ Endpointها و اطلاعات اتصال ممکن است حساس باشند.
+- Export کردن Context، خود Engine یا Containerهای آن را منتقل نمی‌کند.
