@@ -1,0 +1,68 @@
+# نصب Docker Engine روی توزیع‌های RPM
+
+## دامنه
+این فایل روش کلی نصب بر اساس مخزن رسمی Docker را معرفی می‌کند. دستور Repository برای RHEL، Fedora، CentOS، Rocky Linux و AlmaLinux ممکن است متفاوت باشد؛ همیشه صفحه رسمی همان توزیع را مبنا قرار بده.
+
+## 1. بررسی سیستم و معماری
+
+```bash
+cat /etc/os-release
+uname -m
+rpm --eval '%{_arch}'
+```
+
+## 2. بررسی بسته‌های متعارض
+
+```bash
+rpm -qa | grep -E 'docker|containerd|runc|podman'
+```
+
+پیش از حذف بسته‌ها، وابستگی‌ها و اثر آن روی سرویس‌های موجود را بررسی کن.
+
+## 3. RHEL: افزودن Repository رسمی
+
+```bash
+sudo dnf -y install dnf-plugins-core
+sudo dnf config-manager --add-repo https://download.docker.com/linux/rhel/docker-ce.repo
+```
+
+## 4. نصب بسته‌ها روی RHEL
+
+```bash
+sudo dnf install docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+```
+
+در صورت درخواست تأیید GPG، fingerprint نمایش‌داده‌شده را با مقدار اعلام‌شده در مستند رسمی همان توزیع تطبیق بده؛ صرفاً کورکورانه تأیید نکن.
+
+## 5. Fedora
+برای Fedora از دستورالعمل اختصاصی Fedora استفاده کن. روش افزودن Repository رسمی آن:
+
+```bash
+sudo dnf config-manager addrepo --from-repofile https://download.docker.com/linux/fedora/docker-ce.repo
+sudo dnf install docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+```
+
+## 6. Rocky Linux و AlmaLinux
+برای این توزیع‌ها، صفحه اختصاصی نصب Docker را دنبال کن و Repository و نسخه‌های پشتیبانی‌شده را مطابق همان صفحه انتخاب کن. از جایگزین‌کردن خودکار URL مخزن RHEL یا Fedora بدون بررسی سازگاری خودداری کن.
+
+## 7. راه‌اندازی سرویس
+
+نصب بسته‌ها در خانواده RPM لزوماً سرویس را خودکار Start نمی‌کند:
+
+```bash
+sudo systemctl enable --now docker
+sudo systemctl status docker
+```
+
+## 8. تست
+
+```bash
+sudo docker run hello-world
+```
+
+## منابع رسمی
+- RHEL: https://docs.docker.com/engine/install/rhel/
+- Fedora: https://docs.docker.com/engine/install/fedora/
+- Rocky Linux: https://docs.docker.com/engine/install/rockylinux/
+- AlmaLinux: https://docs.docker.com/engine/install/almalinux/
+- فهرست توزیع‌ها: https://docs.docker.com/engine/install/
