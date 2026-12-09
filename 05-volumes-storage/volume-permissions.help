@@ -1,0 +1,51 @@
+# Permission و Ownership در Volume
+
+دسترسی برنامه به Volume تابع UID/GID فرایند داخل Container، مالکیت فایل‌ها، مجوزهای Unix، ACL و سیاست‌های امنیتی Host است. نام کاربر داخل Container الزاماً با کاربر Host یکسان نیست.
+
+## بررسی UID/GID
+~~~bash
+docker run --rm --entrypoint sh nginx -c 'id'
+docker volume create perm-lab
+docker run --rm --mount type=volume,src=perm-lab,dst=/data alpine ls -ldn /data
+~~~
+
+## ساخت فایل با UID/GID مشخص
+~~~bash
+docker run --rm --user 10001:10001 --mount type=volume,src=perm-lab,dst=/data alpine sh -c 'id; touch /data/test.txt'
+~~~
+
+اگر Permission denied دیدید، مالکیت و مجوز را بررسی کنید.
+
+## اصلاح مالکیت با Container کمکی
+~~~bash
+docker run --rm --user 0:0 --mount type=volume,src=perm-lab,dst=/data alpine chown -R 10001:10001 /data
+~~~
+
+این نمونه آزمایشگاهی است. chown -R روی مسیر بزرگ یا داده Production می‌تواند زمان‌بر و مخرب باشد.
+
+## Bind Mount
+در Bind Mount مالکیت و مجوز مسیر Host مستقیماً اثر دارند:
+~~~bash
+id
+stat ./data
+ls -ln ./data
+~~~
+
+راه‌حل درست معمولاً هماهنگ‌کردن UID/GID، گروه یا ACL است؛ اجرای دائمی برنامه با Root راه‌حل پیش‌فرض مناسبی نیست.
+
+## نکات امنیتی
+- Rootless Docker و User Namespace می‌توانند نگاشت UID/GID را تغییر دهند.
+- در NFS، مجوزهای سمت Server نیز مهم‌اند.
+- در SELinux، Context امنیتی ممکن است مانع دسترسی شود.
+- chmod 777 را برای رفع سریع خطا به‌کار نبرید.
+- در Image کاربر غیر Root تعریف کنید و فقط مسیرهای لازم را قابل‌نوشتن کنید.
+
+## عیب‌یابی
+1. Mount مقصد را در docker inspect بررسی کنید.
+2. id را داخل Container اجرا کنید.
+3. مالکیت عددی را با ls -ln بررسی کنید.
+4. Read-only بودن Mount و ACL/SELinux را بررسی کنید.
+5. تغییر محدود را روی Volume آزمایشی تست کنید.
+
+## تمرین
+یک Volume بسازید، با UID غیر Root فایل ایجاد کنید، مالکیت را ببینید و نوشتن با UID متفاوت را آزمایش کنید.
