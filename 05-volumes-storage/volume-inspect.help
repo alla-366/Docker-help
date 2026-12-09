@@ -1,20 +1,46 @@
-دستور docker volume inspect
+# دستور docker volume inspect
 
-کاربرد:
-نمایش اطلاعات یک یا چند Volume، مانند نام، Driver، Mountpoint و Labelها.
+اطلاعات یک یا چند Volume را به‌شکل JSON نمایش می‌دهد؛ از جمله نام، Driver، Scope، Mountpoint، Labelها و گزینه‌های Driver.
 
-ساختار:
+## Syntax
+
+~~~bash
 docker volume inspect [OPTIONS] VOLUME [VOLUME...]
+~~~
 
-گزینه مهم:
--f, --format FORMAT
-    استخراج فیلدهای مشخص با قالب Go.
+## گزینه‌ها
 
-مثال:
-docker volume inspect database_data
-docker volume inspect -f '{{.Driver}}' database_data
-docker volume inspect -f '{{.Mountpoint}}' database_data
-docker volume inspect -f '{{json .Labels}}' database_data
+- -f, --format FORMAT: قالب‌بندی خروجی با Go template.
+- --help: راهنمای نسخه نصب‌شده.
 
-نکته:
-Mountpoint مسیر مدیریت‌شده توسط Docker روی میزبان است. تغییر مستقیم فایل‌های آن بدون شناخت Driver و وضعیت سرویس می‌تواند به داده‌ها آسیب بزند.
+## مثال‌ها
+
+~~~bash
+docker volume inspect app-data
+docker volume inspect app-data db-data
+docker volume inspect -f '{{.Name}}' app-data
+docker volume inspect -f '{{.Driver}}' app-data
+docker volume inspect -f '{{.Mountpoint}}' app-data
+docker volume inspect -f '{{json .Labels}}' app-data
+docker volume inspect -f '{{json .Options}}' app-data
+~~~
+
+## فیلدهای مهم
+
+- Name: نام Volume.
+- Driver: درایور ارائه‌دهنده Storage.
+- Mountpoint: مسیر Mount روی Host، در صورت ارائه توسط Driver.
+- Labels: Metadata مدیریتی.
+- Options: تنظیمات Driver.
+- Scope: دامنه‌ای که Driver گزارش می‌کند.
+
+## عیب‌یابی
+
+- اگر Volume پیدا نشد، Context فعال را با docker context show بررسی کنید.
+- Mountpoint ممکن است برای Driver خارجی خالی یا از Host فعلی غیرقابل‌دسترسی باشد.
+- Mountpoint مسیر مدیریت‌شده Docker است؛ ویرایش مستقیم آن می‌تواند داده را خراب کند.
+- برای یافتن Containerهای مصرف‌کننده: docker ps -a --filter volume=app-data
+
+## تمرین
+
+Volumeای به نام lab-data بسازید و Name، Driver، Scope و Labels را جداگانه با --format چاپ کنید.
