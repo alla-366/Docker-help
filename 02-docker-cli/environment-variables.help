@@ -1,0 +1,30 @@
+# متغیرهای محیطی Docker CLI
+
+Docker CLI برخی تنظیمات اتصال و رفتار خود را از Environment Variableها می‌خواند.
+
+## متغیرهای مهم
+- `DOCKER_HOST`: تعیین Endpoint مربوط به Docker Engine.
+- `DOCKER_CONTEXT`: انتخاب Context؛ می‌تواند Context پیش‌فرض را Override کند.
+- `DOCKER_CONFIG`: تعیین مسیر پوشه پیکربندی CLI.
+- `DOCKER_API_VERSION`: Override نسخه API برای سناریوهای Debug و سازگاری.
+- `DOCKER_DEFAULT_PLATFORM`: تعیین پلتفرم پیش‌فرض برای فرمان‌هایی که از Platform پشتیبانی می‌کنند.
+- `DOCKER_CERT_PATH`: مسیر گواهی‌ها و کلیدهای TLS در سناریوهای مربوط.
+
+## مثال در Linux
+```bash
+export DOCKER_CONTEXT=staging
+docker context show
+unset DOCKER_CONTEXT
+```
+
+## مثال در PowerShell
+```powershell
+$env:DOCKER_CONTEXT = "staging"
+docker context show
+Remove-Item Env:DOCKER_CONTEXT
+```
+
+## نکات
+- متغیرهای محیطی معمولاً فقط در Process یا Shell مربوط و فرزندان آن اثر دارند.
+- `DOCKER_CONTEXT` بر `DOCKER_HOST` و Context پیش‌فرض تقدم دارد.
+- مقادیر Environment را هنگام عیب‌یابی اتصال بررسی کن؛ ممکن است علت اتصال ناخواسته به Engine دیگری باشند.
