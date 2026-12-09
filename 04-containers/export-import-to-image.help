@@ -1,0 +1,122 @@
+# ساخت Image از یک Container با docker export و docker import
+
+## هدف
+
+در این تمرین یک کانتینر می‌سازیم، داخل فایل‌سیستم آن تغییر ایجاد می‌کنیم، از فایل‌سیستم کانتینر خروجی TAR می‌گیریم و با استفاده از `docker import` یک Image جدید می‌سازیم.
+
+جریان کار:
+
+```text
+Container
+   |
+   | docker export
+   v
+container-rootfs.tar
+   |
+   | docker import
+   v
+New Docker Image
+```
+
+## ۱. ساخت کانتینر آزمایشی
+
+```bash
+docker run -dit --name export-import-lab ubuntu:24.04 bash
+```
+
+بررسی کانتینر:
+
+```bash
+docker ps
+```
+
+## ۲. ایجاد تغییر داخل کانتینر
+
+یک فایل ساده در فایل‌سیستم کانتینر ایجاد می‌کنیم:
+
+```bash
+docker exec export-import-lab bash -c "echo 'Created inside container' > /lab.txt"
+```
+
+محتوای فایل را بررسی کن:
+
+```bash
+docker exec export-import-lab cat /lab.txt
+```
+
+خروجی مورد انتظار:
+
+```text
+Created inside container
+```
+
+## ۳. خروجی گرفتن از فایل‌سیستم کانتینر
+
+```bash
+docker export -o export-import-lab.tar export-import-lab
+```
+
+فایل `export-import-lab.tar` در مسیر فعلی ترمینال میزبان ساخته می‌شود.
+
+برای مشاهده محتویات آرشیو:
+
+```bash
+tar -tf export-import-lab.tar
+```
+
+باید مسیر `lab.txt` را در فهرست ببینی.
+
+## ۴. ساخت Image از آرشیو
+
+```bash
+docker image import export-import-lab.tar export-import-result:v1
+```
+
+بررسی Image:
+
+```bash
+docker image ls
+docker image inspect export-import-result:v1
+```
+
+## ۵. تست Image جدید
+
+یک کانتینر موقت از Image جدید اجرا می‌کنیم و فایل را می‌خوانیم:
+
+```bash
+docker run --rm export-import-result:v1 cat /lab.txt
+```
+
+خروجی مورد انتظار:
+
+```text
+Created inside container
+```
+
+اگر این متن را دیدی، فایل‌سیستم کانتینر قبلی با موفقیت Export شده و از آرشیو آن یک Image جدید ساخته‌ای.
+
+## ۶. پاک‌سازی تمرین
+
+```bash
+docker rm -f export-import-lab
+docker image rm export-import-result:v1
+rm -f export-import-lab.tar
+```
+
+## نکات فنی مهم
+
+- `docker export` فقط فایل‌سیستم کانتینر را به‌صورت آرشیو تخت صادر می‌کند؛ تاریخچه و لایه‌های Image اصلی را نگه نمی‌دارد.
+- `docker import` از آرشیو فایل‌سیستم یک Image جدید می‌سازد؛ این Image معادل Image اولیه نیست.
+- تنظیمات اجرایی Image مثل `CMD`، `ENTRYPOINT`، `ENV`، `EXPOSE` و metadata اصلی در این فرایند به‌صورت خودکار حفظ نمی‌شوند. در صورت نیاز می‌توان بعضی تنظیمات پشتیبانی‌شده را هنگام import با `--change` تعیین کرد.
+- داده‌های Volumeها و Bind Mountهای متصل به کانتینر در خروجی `docker export` قرار نمی‌گیرند.
+- اگر هدفت انتقال یک Image با حفظ لایه‌ها و metadata آن است، از `docker save` در مبدأ و `docker load` در مقصد استفاده کن.
+- برای ساخت Image استاندارد و قابل‌تکرار، Dockerfile معمولاً انتخاب بهتری از export/import است.
+
+## جمع‌بندی
+
+| نیاز | دستور مناسب |
+|---|---|
+| خروجی گرفتن از فایل‌سیستم یک کانتینر | `docker export` |
+| ساخت Image از آرشیو فایل‌سیستم | `docker import` |
+| ذخیره Image همراه با لایه‌ها | `docker save` |
+| بارگذاری آرشیو Image | `docker load` |
