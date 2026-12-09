@@ -1,0 +1,19 @@
+# docker context show
+
+نمایش نام Context فعالی که Docker CLI برای اتصال به Engine استفاده می‌کند.
+
+## Syntax
+```bash
+docker context show
+```
+
+## مثال
+```bash
+docker context show
+docker --context staging info
+```
+
+## نکات
+- این دستور فقط نام Context را نمایش می‌دهد و جزئیات Endpoint را نشان نمی‌دهد؛ برای جزئیات از `docker context inspect` استفاده کن.
+- مقدار متغیر محیطی `DOCKER_CONTEXT` می‌تواند Context پیش‌فرض انتخاب‌شده را Override کند.
+- قبل از اجرای دستورهای مخرب روی چند Engine، Context را بررسی کن.
