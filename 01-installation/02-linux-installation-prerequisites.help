@@ -1,0 +1,61 @@
+# پیش‌نیازهای نصب Docker Engine روی Linux
+
+## هدف
+پیش از نصب، توزیع، معماری CPU، نسخه سیستم‌عامل و بسته‌های متعارض را بررسی کن.
+
+## 1. شناسایی توزیع و نسخه
+
+```bash
+cat /etc/os-release
+uname -r
+uname -m
+```
+
+موارد مهم:
+- `ID` و `VERSION_ID`: توزیع و نسخه
+- `VERSION_CODENAME`: نام انتشار در Debian/Ubuntu
+- `uname -m`: معماری Kernel/CPU مانند `x86_64` یا `aarch64`
+
+## 2. بررسی معماری بسته‌ها
+
+در Debian و Ubuntu:
+
+```bash
+dpkg --print-architecture
+```
+
+در Fedora/RHEL و توزیع‌های RPM:
+
+```bash
+rpm --eval '%{_arch}'
+```
+
+## 3. بررسی بسته‌های احتمالی متعارض
+
+در Debian/Ubuntu:
+
+```bash
+dpkg -l | grep -E 'docker|containerd|runc|podman'
+```
+
+در توزیع‌های RPM:
+
+```bash
+rpm -qa | grep -E 'docker|containerd|runc|podman'
+```
+
+بسته‌هایی مثل `docker.io`، `docker-compose`، `podman-docker`، `containerd` یا `runc` ممکن است با بسته‌های رسمی Docker تعارض داشته باشند. پیش از حذف، وابستگی‌ها و اثر آن روی سرویس‌های موجود را بررسی کن.
+
+## 4. دسترسی و شبکه
+- برای افزودن Repository و نصب بسته‌ها به دسترسی مدیریتی نیاز است.
+- دسترسی DNS و HTTPS به مخازن رسمی Docker و مخازن توزیع باید برقرار باشد.
+- ساعت سیستم باید درست باشد تا اعتبارسنجی TLS و امضای بسته‌ها دچار مشکل نشود.
+
+## 5. محیط مجازی
+در VM، مطمئن شو Kernel و معماری مهمان با نسخه پشتیبانی‌شده سازگارند و منابع CPU، RAM و فضای دیسک کافی وجود دارد.
+
+## نکته
+پشتیبانی توزیع و نسخه را از صفحه رسمی نصب Docker بررسی کن؛ پشتیبانی یک توزیع مشتق‌شده را صرفاً از روی شباهت آن به Ubuntu، Debian یا RHEL فرض نکن.
+
+## منبع رسمی
+https://docs.docker.com/engine/install/
