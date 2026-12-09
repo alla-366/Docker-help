@@ -1,0 +1,20 @@
+# docker context import
+
+ساخت یک Context از فایل Exportشده با `docker context export`.
+
+## Syntax
+```bash
+docker context import CONTEXT FILE
+```
+
+## مثال
+```bash
+docker context import staging staging.dockercontext
+docker context ls
+docker context inspect staging
+```
+
+## نکات
+- نام Context جدید و مسیر فایل ورودی را مشخص کن.
+- Import کردن فایل، Docker Engine راه دور را نصب یا ایجاد نمی‌کند؛ فقط تنظیمات اتصال را به CLI اضافه می‌کند.
+- پس از Import، Endpoint و اطلاعات اتصال را بررسی کن و سپس Context را با `docker context use` فعال کن.
