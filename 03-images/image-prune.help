@@ -1,25 +1,69 @@
-دستور docker image prune
+# docker image prune
 
-کاربرد:
-پاک‌سازی Imageهای بلااستفاده. در حالت پیش‌فرض، Imageهای Dangling حذف می‌شوند.
+## کاربرد
+پاک‌سازی Imageهای بلااستفاده از Docker Host. رفتار دستور به گزینه‌های انتخاب‌شده بستگی دارد؛ پیش از پاک‌سازی، Imageهای محلی و وابستگی Containerها را بررسی کن.
 
-ساختار:
+## دو مفهوم مهم
+
+### Dangling Image
+Image بدون Tag مؤثر که به‌عنوان dangling شناسایی می‌شود. معمولاً پس از Build مجدد و جابه‌جایی Tagها باقی می‌ماند.
+```bash
+docker image ls --filter dangling=true
+```
+
+### Unused Image
+Imageای که هیچ Containerی به آن ارجاع ندارد. این مفهوم از dangling گسترده‌تر است؛ یک Image دارای Tag نیز می‌تواند unused باشد.
+
+## ساختار
+```bash
 docker image prune [OPTIONS]
+```
 
-گزینه‌های مهم:
--a, --all
-    حذف تمام Imageهایی که هیچ کانتینری به آن‌ها وابسته نیست.
--f, --force
-    اجرا بدون تأیید.
---filter
-    فیلترکردن بر اساس معیارهایی مانند until و label.
+## گزینه‌های مهم
+| گزینه | کاربرد |
+|---|---|
+| `-a, --all` | حذف همهٔ Imageهایی که هیچ Containerی به آن‌ها ارجاع ندارد، نه فقط danglingها |
+| `-f, --force` | حذف مرحلهٔ تأیید |
+| `--filter` | محدودکردن حذف با فیلترهایی مانند `until` و `label` |
 
-مثال:
+## روند امن پیشنهادی
+
+### ۱. مشاهدهٔ Imageهای dangling
+```bash
+docker image ls --filter dangling=true
+```
+
+### ۲. پاک‌سازی danglingها با تأیید
+```bash
 docker image prune
-docker image prune -a
-docker image prune -f
-docker image prune --filter "until=168h"
+```
 
-نکته:
-- Dangling Image معمولاً Image بدون Tag و بدون ارجاع مفید است.
-- گزینه -a دامنه حذف را گسترده‌تر می‌کند؛ قبل از اجرا Imageهای موردنیاز را بررسی کنید.
+### ۳. بررسی Imageهای unused
+```bash
+docker image ls
+docker container ls -a
+```
+
+### ۴. پاک‌سازی گسترده‌تر
+```bash
+docker image prune -a
+```
+این گزینه تمام Imageهای بدون ارجاع Container را هدف می‌گیرد، حتی اگر Tag داشته باشند. Imageهای موردنیاز برای استفادهٔ بعدی ممکن است حذف شوند و بعداً نیاز به Pull مجدد داشته باشند.
+
+## فیلتر زمانی
+```bash
+# Imageهای قدیمی‌تر از ۷ روز
+docker image prune -a --filter "until=168h"
+```
+
+## تفاوت با دستورهای مشابه
+- `docker image rm IMAGE`: حذف Image یا Tag مشخص.
+- `docker image prune`: پاک‌سازی Imageهای dangling.
+- `docker image prune -a`: پاک‌سازی همهٔ Imageهای بدون Container وابسته.
+- `docker system prune`: پاک‌سازی چند نوع منبع بلااستفاده؛ دامنهٔ آن به گزینه‌ها بستگی دارد.
+
+## نکته‌های حیاتی
+- حذف Image به معنی حذف Containerهای وابسته نیست؛ Image دارای ارجاع Container معمولاً در پاک‌سازی حفظ می‌شود.
+- `-a` را با دقت استفاده کن؛ ممکن است Imageهای دارای Tag اما بدون Container را نیز حذف کند.
+- پاک‌سازی Image با پاک‌سازی Volume متفاوت است؛ برای Volumeها دستور جداگانه وجود دارد.
+- روی Hostهای اشتراکی یا Production، پیش از پاک‌سازی با مالک سرویس هماهنگ کن.
