@@ -1,25 +1,50 @@
-دستور docker image ls
+# docker image ls
 
-کاربرد:
-نمایش ایمیج‌های محلی ذخیره‌شده روی Docker Host.
+## کاربرد
+نمایش Imageهای موجود در مخزن محلی Docker Host.
 
-ساختار:
+## ساختار
+```bash
 docker image ls [OPTIONS] [REPOSITORY[:TAG]]
+docker images [OPTIONS] [REPOSITORY[:TAG]]
+```
 
-گزینه‌های مهم:
--a, --all          نمایش تمام ایمیج‌ها، از جمله لایه‌های میانی
--q, --quiet        نمایش فقط Image ID
---digests          نمایش digest
---no-trunc         نمایش شناسه‌ها و اطلاعات کامل
--f, --filter       فیلترکردن خروجی
---format           قالب‌بندی خروجی
+## نام‌های معادل
+- `docker image ls`: شکل پیشنهادی و خواناتر.
+- `docker images`: شکل قدیمی‌تر و سازگار؛ همان کار را انجام می‌دهد.
 
-مثال:
+## گزینه‌های مهم
+| گزینه | کاربرد |
+|---|---|
+| `-a, --all` | نمایش همهٔ Imageها، از جمله لایه‌های میانی |
+| `-q, --quiet` | نمایش فقط Image IDها |
+| `--digests` | نمایش Digest در صورت وجود |
+| `--no-trunc` | نمایش شناسه‌ها و اطلاعات کامل |
+| `-f, --filter` | فیلترکردن خروجی |
+| `--format` | قالب‌بندی خروجی با قالب Go |
+
+## مثال‌ها
+```bash
+# همهٔ Imageهای محلی
 docker image ls
+
+# محدودکردن به یک Repository
 docker image ls nginx
+
+# نمایش Imageهای میانی نیز
 docker image ls -a
+
+# فقط شناسه‌ها
 docker image ls -q
+
+# Imageهای dangling
 docker image ls --filter dangling=true
 
-نکته:
-این دستور فقط ایمیج‌های محلی را فهرست می‌کند؛ برای دریافت ایمیج از Registry از docker pull استفاده کنید.
+# قالب جدولی سفارشی
+docker image ls --format "table {{.Repository}}\\t{{.Tag}}\\t{{.Size}}"
+```
+
+## نکته‌ها
+- این دستور فقط Imageهای محلی را نشان می‌دهد؛ برای دریافت Image از Registry از `docker pull` استفاده کن.
+- یک Image ممکن است چند Tag داشته باشد؛ بنابراین تعداد ردیف‌ها لزوماً برابر تعداد Image IDهای یکتا نیست.
+- `<none>` در Repository یا Tag می‌تواند نشان‌دهندهٔ Image بدون Tag باشد؛ برای تشخیص dangling بودن از Filter مربوط استفاده کن.
