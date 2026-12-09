@@ -1,0 +1,36 @@
+# tmpfs Mount
+
+tmpfs یک فایل‌سیستم موقت در حافظه میزبان است که برای داده کوتاه‌عمر مناسب است. داده آن در چرخه‌عمر Container پایدار نمی‌ماند.
+
+## استفاده با --tmpfs
+~~~bash
+docker run -d --name tmp-lab --tmpfs /run:rw,noexec,nosuid,size=64m,mode=1777 nginx
+~~~
+
+## استفاده با --mount
+~~~bash
+docker run -d --name tmp-lab --mount type=tmpfs,dst=/tmp,tmpfs-size=67108864,tmpfs-mode=1777 nginx
+~~~
+
+## گزینه‌های متداول
+- size/tmpfs-size: سقف اندازه.
+- mode/tmpfs-mode: مجوزهای فایل‌سیستم به‌شکل عددی؛ نمونه 1777.
+- rw یا ro: خواندن/نوشتن.
+- noexec: جلوگیری از اجرای فایل از آن Mount.
+- nosuid: بی‌اثرکردن بیت‌های SUID/SGID.
+- nodev: عدم تفسیر Device fileها.
+
+پشتیبانی و نحو دقیق را با docker run --help بررسی کنید.
+
+## رفتار و محدودیت‌ها
+- داده در Volume پایدار یا Bind Mount ذخیره نمی‌شود.
+- با توقف یا حذف Container داده ماندگار نیست.
+- پشتیبانی به پلتفرم و Runtime وابسته است و عمدتاً برای Linux Containerهاست.
+- tmpfs تضمین رمزنگاری حافظه نیست؛ Host ممکن است از Swap استفاده کند.
+- محدودیت اندازه را تنظیم کنید تا مصرف حافظه کنترل شود.
+
+## کاربردها
+فایل‌های موقت، Socketها، PID fileها، Cache کوتاه‌عمر و فایل‌هایی که نباید در لایه Writable Container باقی بمانند.
+
+## تمرین
+tmpfs در /tmp/lab بسازید، فایل ایجاد کنید، Container را حذف و دوباره بسازید و ناپایداری داده را بررسی کنید.
