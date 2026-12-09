@@ -1,6 +1,6 @@
 # docker context create
 
-ساخت Docker Context برای تعریف Endpoint اتصال به Docker Daemon.
+ساخت Docker Context برای تعریف Endpoint اتصال Docker CLI به یک Docker Engine.
 
 ## Syntax
 ```bash
@@ -8,16 +8,28 @@ docker context create [OPTIONS] CONTEXT
 ```
 
 ## گزینه‌ها
-- `--docker`: تنظیمات Endpoint مربوط به Docker Engine.
-- `--description`: توضیح Context.
-- `--default-stack-orchestrator`: Orchestrator پیش‌فرض برای Stack، در نسخه‌های پشتیبان.
+- `--docker`: تنظیم Endpoint مربوط به Docker Engine.
+- `--description`: افزودن توضیح به Context.
+- `--from`: ساخت Context بر اساس Context موجود.
 
-## مثال
+## مثال‌ها
+ساخت Context برای اتصال SSH:
 ```bash
-docker context create staging --docker host=ssh://user@server
+docker context create staging --docker host=ssh://user@server.example.com
+```
+
+ساخت بر اساس Context موجود:
+```bash
+docker context create staging-copy --from staging
+```
+
+بررسی Context:
+```bash
 docker context ls
-docker context use staging
 docker context inspect staging
 ```
 
-پیش از اجرای دستورات مدیریتی Context فعال را بررسی کنید تا ناخواسته روی Host اشتباه تغییر ایجاد نشود.
+## نکات
+- برای اتصال SSH باید دسترسی SSH و مجوز کاربر روی Docker Engine مقصد از قبل برقرار باشد.
+- ساخت Context، Engine جدید ایجاد نمی‌کند؛ فقط تنظیمات اتصال را در CLI ذخیره می‌کند.
+- پیش از اجرای عملیات مدیریتی، مقصد Context را بررسی کن.
