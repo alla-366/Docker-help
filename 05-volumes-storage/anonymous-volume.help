@@ -1,0 +1,37 @@
+# Anonymous Volume
+
+Anonymous Volume یک Volume مدیریت‌شده Docker است که هنگام تعریف Mount فقط مقصد را مشخص می‌کنید و نام تصادفی می‌گیرد.
+
+## ساخت
+~~~bash
+docker run -d --name anon-demo -v /var/lib/app nginx
+docker inspect anon-demo --format '{{json .Mounts}}'
+docker volume ls
+~~~
+
+فرم صریح:
+~~~bash
+docker run -d --name anon-demo-2 --mount type=volume,dst=/var/lib/app nginx
+~~~
+
+## ویژگی‌ها و چرخه‌عمر
+- نام تصادفی، ارجاع مجدد و مدیریت دستی را دشوارتر می‌کند.
+- حذف Container معمولی، Volume Anonymous را لزوماً حذف نمی‌کند.
+- docker rm -v می‌تواند Anonymous Volumeهای متصل را نیز حذف کند.
+- docker run --rm پس از پایان Container، Anonymous Volumeهای متصل را پاک می‌کند.
+- Named Volumeها با این رفتارها به‌طور معمول حذف نمی‌شوند.
+
+## پیدا کردن Volume
+~~~bash
+docker inspect anon-demo --format '{{range .Mounts}}{{.Name}} -> {{.Destination}}{{println}}{{end}}'
+docker volume ls --filter dangling=true
+~~~
+
+## کاربرد
+برای Cache یا داده‌ای که به عمر یک Container وابسته است ممکن است مناسب باشد. برای دیتابیس، آپلود کاربران یا داده‌ای که باید به Container جدید وصل شود، Named Volume معمولاً بهتر است.
+
+## هشدار
+Anonymous به معنی موقت یا امن نیست. Volume ممکن است پس از حذف Container باقی بماند و دیسک مصرف کند. پیش از prune داده‌ها را شناسایی کنید.
+
+## تمرین
+یک Container با Anonymous Volume اجرا کنید، نام Volume را از inspect استخراج کنید، Container را با docker rm حذف کنید و وضعیت Volume را ببینید. سپس آزمایش جداگانه‌ای با docker rm -v انجام دهید.
