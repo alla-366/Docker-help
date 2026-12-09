@@ -1,0 +1,57 @@
+# نصب Docker Compose Plugin
+
+## تفاوت Compose Plugin و نسخه Standalone
+روش مدرن، نصب Compose به‌عنوان CLI Plugin و اجرای آن با `docker compose` است. نسخه قدیمی Standalone با فرمان `docker-compose` اجرا می‌شد و برای نصب جدید معمولاً انتخاب اول نیست.
+
+## روش پیشنهادی: از Repository رسمی Docker
+اگر Docker Engine را طبق فایل‌های نصب این پوشه نصب کرده‌ای، معمولاً Compose Plugin نیز همراه آن نصب شده است.
+
+در Ubuntu و Debian:
+
+```bash
+sudo apt update
+sudo apt install docker-compose-plugin
+```
+
+در سیستم‌های RPM که Repository رسمی Docker تنظیم شده است:
+
+```bash
+sudo dnf install docker-compose-plugin
+```
+
+## بررسی نسخه
+
+```bash
+docker compose version
+docker compose help
+```
+
+## به‌روزرسانی
+با Package Manager همان توزیع و Repository رسمی:
+
+```bash
+sudo apt update
+sudo apt install docker-compose-plugin
+```
+
+یا در سیستم RPM:
+
+```bash
+sudo dnf upgrade docker-compose-plugin
+```
+
+## نصب دستی
+نصب دستی ممکن است برای محیط‌هایی که Repository در دسترس نیست لازم شود، اما به‌روزرسانی خودکار ندارد. برای محیط عملیاتی، روش Package Manager معمولاً نگهداری ساده‌تری دارد. در صورت نیاز، دستورالعمل جاری Docker را برای معماری و نسخه موردنظر دنبال کن.
+
+## Troubleshooting
+
+```bash
+docker compose version
+docker --help
+docker info
+```
+
+اگر Docker فرمان Compose را نمی‌شناسد، نصب Plugin، مسیر CLI Plugins و نسخه Docker CLI را بررسی کن.
+
+## منبع رسمی
+https://docs.docker.com/compose/install/linux/
