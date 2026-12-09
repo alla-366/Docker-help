@@ -1,0 +1,113 @@
+# Volumeها در Docker Compose
+
+Compose اتصال Volume را در services.<service>.volumes تعریف می‌کند. بخش سطح بالای volumes، Named Volumeهای پروژه را مشخص می‌کند.
+
+## Named Volume
+~~~yaml
+services:
+  db:
+    image: postgres:17
+    volumes:
+      - db-data:/var/lib/postgresql/data
+volumes:
+  db-data:
+~~~
+
+Compose معمولاً نام فیزیکی را با پیشوند پروژه ایجاد می‌کند.
+
+## نام ثابت و Volume خارجی
+~~~yaml
+services:
+  app:
+    image: nginx
+    volumes:
+      - shared-data:/usr/share/nginx/html
+volumes:
+  shared-data:
+    name: company-shared-data
+    external: true
+~~~
+
+با external: true، Volume باید از قبل وجود داشته باشد و Compose مالک چرخه‌عمر آن نیست. ویژگی‌های مجاز External با Volume معمولی متفاوت است.
+
+## Bind Mount
+~~~yaml
+services:
+  app:
+    image: nginx
+    volumes:
+      - type: bind
+        source: ./site
+        target: /usr/share/nginx/html
+        read_only: true
+        bind:
+          create_host_path: false
+~~~
+
+create_host_path: false از ایجاد ناخواسته مسیر مبدأ جلوگیری می‌کند؛ پشتیبانی را با نسخه Compose بررسی کنید.
+
+## Anonymous Volume و tmpfs
+~~~yaml
+services:
+  app:
+    image: nginx
+    volumes:
+      - /var/cache/app
+    tmpfs:
+      - /run
+      - /tmp:size=64m,mode=1777
+~~~
+
+## گزینه‌های پیشرفته
+~~~yaml
+services:
+  app:
+    image: nginx
+    volumes:
+      - type: volume
+        source: app-data
+        target: /var/lib/app
+        volume:
+          nocopy: true
+volumes:
+  app-data:
+~~~
+
+nocopy از Copy-up اولیه محتوای مقصد به Volume خالی جلوگیری می‌کند.
+
+Driver Options:
+~~~yaml
+volumes:
+  host-data:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: /srv/host-data
+~~~
+
+مسیر Host باید روی Host اجرای Docker موجود باشد. مسیر محلی را با Storage مشترک اشتباه نگیرید.
+
+## دستورات چرخه‌عمر
+~~~bash
+docker compose config
+docker compose up -d
+docker compose ps
+docker compose down
+docker compose down -v
+~~~
+
+- config پیکربندی نهایی را اعتبارسنجی/نمایش می‌دهد.
+- down معمولاً Named Volumeهای پروژه را نگه می‌دارد.
+- down -v Volumeهای نام‌گذاری‌شده داخل فایل Compose و Anonymous Volumeهای متصل به Containerهای پروژه را برای حذف هدف می‌گیرد.
+- External Volumeها با down -v حذف نمی‌شوند.
+
+## امنیت و Production
+- برای داده پایدار از Named/External Volume استفاده کنید.
+- تنظیمات و کد را در صورت نیاز Read-only Bind کنید.
+- Secret را داخل Volume عمومی یا Label قرار ندهید.
+- پیش از down -v مقصد داده و Backup را دوباره بررسی کنید.
+- نسخه Compose و Docker Engine را در CI/Production ثابت و آزمایش کنید.
+
+## تمرین
+یک فایل Compose بسازید که سرویس Writer در Named Volume بنویسد و سرویس Reader همان Volume را فقط‌خواندنی Mount کند. خروجی compose config را بررسی و در محیط آزمایشی down و down -v را مقایسه کنید.
