@@ -1,0 +1,47 @@
+# Volume Drivers
+
+Volume Driver لایه‌ای است که Docker از طریق آن فضای ذخیره‌سازی را فراهم می‌کند. Driver پیش‌فرض local است؛ Driverهای دیگر می‌توانند Storage شبکه‌ای یا Vendor-specific ارائه دهند.
+
+## بررسی Driver
+~~~bash
+docker info
+docker volume ls
+docker volume inspect app-data
+docker plugin ls
+~~~
+
+فیلد Driver در Inspect مشخص می‌کند Volume با کدام Driver ساخته شده است.
+
+## ساخت با Driver پیش‌فرض
+~~~bash
+docker volume create --driver local app-data
+~~~
+
+## گزینه‌های Driver
+~~~bash
+docker volume create   --driver local   --opt type=none   --opt o=bind   --opt device=/srv/app-data   host-app-data
+~~~
+
+گزینه‌های --opt به Driver وابسته‌اند. نمونه بالا Local Driver را برای Bind مسیر Host به‌کار می‌برد و Storage توزیع‌شده ایجاد نمی‌کند.
+
+## Driver خارجی
+~~~bash
+docker volume create --driver DRIVER_NAME --opt key=value external-data
+~~~
+
+پیش از استفاده، مستندات Vendor را برای نصب Plugin، احراز هویت، شبکه، مجوزها، رفتار قطع ارتباط، Snapshot و Backup مطالعه کنید. نام و گزینه‌های واقعی را حدس نزنید.
+
+## ملاحظات معماری
+- Driver محلی معمولاً داده را روی همان Host نگه می‌دارد.
+- Driver شبکه‌ای می‌تواند دسترسی از چند Host فراهم کند، اما قفل‌گذاری و Consistency به Storage و برنامه وابسته است.
+- Docker تضمین نمی‌کند دیتابیس با چند Writer روی هر Storage مشترکی سالم کار کند.
+- Scope و قابلیت جابه‌جایی را از مستندات Driver بررسی کنید.
+
+## امنیت
+- رمز عبور و Token را داخل خط فرمان، فایل Compose عمومی یا Label قرار ندهید.
+- مجوز Storage را به حداقل لازم محدود کنید.
+- قطع شبکه، تأخیر، Failover و بازیابی را آزمایش کنید.
+- Driver خارجی را از منبع معتبر نصب و نسخه آن را مدیریت کنید.
+
+## تمرین
+Volume محلی بسازید و Driver/Options/Scope را با Inspect بررسی کنید. سپس تفاوت آن را با Driver شبکه‌ای انتخابی از روی مستندات Vendor بنویسید.
