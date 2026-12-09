@@ -1,0 +1,23 @@
+# docker plugin rm
+
+حذف یک یا چند Docker Engine Plugin نصب‌شده.
+
+## Syntax
+```bash
+docker plugin rm [OPTIONS] PLUGIN [PLUGIN...]
+```
+
+## گزینه‌ها
+- `-f, --force`: حذف اجباری Plugin، در موارد پشتیبانی‌شده.
+
+## مثال
+```bash
+docker plugin ls
+docker plugin disable example/plugin:latest
+docker plugin rm example/plugin:latest
+```
+
+## نکات
+- Plugin فعال را معمولاً باید ابتدا Disable کرد.
+- حذف Plugin می‌تواند قابلیت‌هایی را که Containerها یا سرویس‌ها به آن وابسته‌اند از دسترس خارج کند.
+- این دستور Plugin را از میزبان محلی حذف می‌کند؛ نسخه منتشرشده در Registry را حذف نمی‌کند.
