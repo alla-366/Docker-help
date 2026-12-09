@@ -1,23 +1,53 @@
-دستور docker volume prune
+# دستور docker volume prune
 
-کاربرد:
-حذف Volumeهای بلااستفاده؛ Volumeهایی که به هیچ کانتینری متصل نیستند.
+Volumeهای بلااستفاده را حذف می‌کند. این عملیات مخرب است: Volume بدون Container ممکن است همچنان داده مهم داشته باشد.
 
-ساختار:
+## Syntax
+
+~~~bash
 docker volume prune [OPTIONS]
+~~~
 
-گزینه‌های مهم:
--a, --all
-    در نسخه‌هایی که پشتیبانی می‌شود، همه Volumeهای بلااستفاده از جمله Named Volumeها را نیز هدف می‌گیرد؛ رفتار دقیق را با docker volume prune --help بررسی کنید.
--f, --force
-    حذف بدون درخواست تأیید.
---filter
-    فیلترکردن بر اساس معیارهای پشتیبانی‌شده.
+## گزینه‌ها
 
-مثال:
+- -a, --all: علاوه بر Anonymous، Named Volumeهای بلااستفاده را نیز هدف می‌گیرد.
+- -f, --force: حذف بدون درخواست تأیید.
+- --filter: فیلتر معیارهای پشتیبانی‌شده، مانند Label یا زمان ایجاد.
+- --help: راهنمای نسخه نصب‌شده.
+
+بدون --all رفتار پیش‌فرض محدودتر است و معمولاً Named Volumeهای بلااستفاده را حذف نمی‌کند. برای عملیات حساس Help همان نسخه را بررسی کنید.
+
+## روند امن
+
+~~~bash
+docker context show
+docker volume ls
+docker volume ls --filter dangling=true
+docker ps -a
+~~~
+
+پیش از پاک‌سازی، فهرست هدف، مالک داده و Backup معتبر را بررسی کنید.
+
+## مثال‌ها
+
+~~~bash
 docker volume prune
-docker volume prune -a
-docker volume prune --filter "label!=keep"
+docker volume prune --all
+docker volume prune --filter 'label!=keep'
+~~~
 
-هشدار مهم:
-Volume می‌تواند حاوی دیتابیس، فایل‌های کاربران یا داده‌های پایدار برنامه باشد. قبل از حذف، وابستگی‌ها و Backup را بررسی کنید. متصل‌نبودن فعلی به کانتینر لزوماً به معنی بی‌ارزش‌بودن داده نیست.
+فیلترهای واقعی و پشتیبانی‌شده را در docker volume prune --help ببینید. پیش از استفاده از --force، دامنه حذف را جداگانه ارزیابی کنید.
+
+## تفاوت‌ها
+
+- volume rm NAME: حذف Volume مشخص.
+- volume prune: حذف دسته‌ای Volumeهای بلااستفاده.
+- system prune: پاک‌سازی چند نوع Object.
+- compose down -v: حذف Volumeهای متعلق به پروژه Compose طبق قواعد آن.
+
+## هشدار Production
+
+- dangling بودن به معنی بی‌ارزش بودن داده نیست.
+- پیش از prune، سرویس‌ها، سیاست نگهداری، Snapshot و نیاز بازیابی را بررسی کنید.
+- Label قفل حفاظتی نیست.
+- Context فعال را پیش از هر عملیات مخرب بررسی کنید.
