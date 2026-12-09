@@ -1,0 +1,46 @@
+# docker image tag
+
+## کاربرد
+ساخت یک نام یا Tag جدید برای Image موجود. این دستور Image را دوباره Build یا کپی نمی‌کند؛ یک مرجع جدید به همان Image ایجاد می‌کند.
+
+## ساختار
+```bash
+docker image tag SOURCE_IMAGE[:TAG] TARGET_IMAGE[:TAG]
+docker tag SOURCE_IMAGE[:TAG] TARGET_IMAGE[:TAG]
+```
+
+## نام Image
+```text
+[REGISTRY_HOST[:PORT]/][NAMESPACE/]REPOSITORY[:TAG]
+```
+
+## مثال‌ها
+```bash
+# ساخت Tag جدید برای Image محلی
+docker image tag nginx:latest nginx:stable
+
+# آماده‌سازی Image برای Registry
+docker tag myapp:1.0 registry.example.com/team/myapp:1.0
+
+# استفاده از Registry خصوصی
+docker image tag ubuntu:24.04 registry.example.com/lab/ubuntu:24.04
+```
+
+## ارسال به Registry
+Tag زدن به‌تنهایی Image را ارسال نمی‌کند. پس از احراز هویت و Tag مناسب:
+```bash
+docker image push registry.example.com/team/myapp:1.0
+```
+
+## بررسی
+```bash
+docker image ls
+docker image inspect registry.example.com/team/myapp:1.0
+```
+
+## نکته‌ها
+- اگر Tag مبدأ مشخص نشود، Docker مقدار `latest` را در نظر می‌گیرد.
+- اگر Tag مقصد مشخص نشود، مقدار پیش‌فرض `latest` است.
+- چند Tag می‌توانند به یک Image ID اشاره کنند.
+- `docker tag` Image را به Registry Push نمی‌کند.
+- تغییر نام یا Tag Image با `docker rename` فرق دارد؛ `docker rename` برای Container است.
