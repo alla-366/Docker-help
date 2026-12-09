@@ -1,0 +1,57 @@
+# docker image load
+
+## کاربرد
+بارگذاری Imageهای ذخیره‌شده در یک آرشیو با فرمت Docker archive به Docker Engine محلی. معمولاً برای بازیابی خروجی `docker image save` و انتقال Image بین Hostها استفاده می‌شود.
+
+## ساختار
+```bash
+docker image load [OPTIONS]
+docker load [OPTIONS]
+```
+
+## گزینه‌های مهم
+| گزینه | کاربرد |
+|---|---|
+| `-i, --input` | خواندن آرشیو از فایل به‌جای ورودی استاندارد |
+| `-q, --quiet` | مخفی‌کردن خروجی جزئیات بارگذاری |
+| `--platform` | بارگذاری نسخهٔ پلتفرم مشخص، در نسخه‌ها و Image Storeهای پشتیبانی‌شده |
+
+## مثال‌ها
+```bash
+# بارگذاری از فایل tar
+docker image load --input nginx.tar
+
+# شکل کوتاه
+docker load -i app-images.tar
+
+# خواندن آرشیو فشرده
+docker image load -i nginx.tar.gz
+
+# خواندن از stdin
+cat nginx.tar | docker image load
+```
+
+## بررسی نتیجه
+```bash
+docker image ls
+docker image inspect nginx:latest
+```
+
+## چرخهٔ انتقال Image
+روی مبدأ:
+```bash
+docker image save -o app.tar myapp:1.0
+```
+فایل `app.tar` را به مقصد منتقل کن؛ سپس روی مقصد:
+```bash
+docker image load -i app.tar
+```
+
+## تفاوت load و import
+- `load` آرشیو ساخته‌شده با `save` را بازیابی می‌کند و لایه‌ها، Tagها و metadata ذخیره‌شده را حفظ می‌کند.
+- `import` از یک فایل‌سیستم آرشیوشده Image جدید می‌سازد و تاریخچه و metadata اصلی Image را بازیابی نمی‌کند.
+
+## نکته‌ها
+- `load` کانتینر اجرا نمی‌کند؛ فقط Image را به مخزن محلی اضافه می‌کند.
+- آرشیوهای `save` و `load` را با `export` و `import` اشتباه نگیر.
+- برای مشاهدهٔ گزینه‌های نسخهٔ نصب‌شده از `docker image load --help` استفاده کن.
