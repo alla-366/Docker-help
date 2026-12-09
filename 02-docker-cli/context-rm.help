@@ -1,0 +1,23 @@
+# docker context rm
+
+حذف تنظیمات یک یا چند Context از پیکربندی Docker CLI. این دستور Engine راه دور و منابع داخل آن را حذف نمی‌کند.
+
+## Syntax
+```bash
+docker context rm [OPTIONS] CONTEXT [CONTEXT...]
+```
+
+## گزینه‌ها
+- `-f, --force`: حذف بدون درخواست تأیید، در موارد پشتیبانی‌شده.
+
+## مثال
+```bash
+docker context ls
+docker context rm staging
+docker context rm old-lab test-lab
+```
+
+## نکات
+- Context فعال را نمی‌توان به‌صورت عادی حذف کرد؛ ابتدا به Context دیگری سوئیچ کن.
+- حذف Context به معنی خاموش‌کردن یا حذف Docker Engine مقصد نیست.
+- پیش از حذف، نام Context را با `docker context inspect` بررسی کن.
