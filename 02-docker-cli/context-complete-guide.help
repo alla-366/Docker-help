@@ -101,7 +101,7 @@ Export گرفتن از Context
 docker context export dev-server
 
 ذخیره در فایل مشخص:
-docker context export dev-server --output dev-server.dockercontext
+docker context export dev-server dev-server.dockercontext
 
 Import کردن Context
 -------------------
