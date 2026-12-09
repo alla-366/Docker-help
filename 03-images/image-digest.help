@@ -1,0 +1,44 @@
+# Image Digest و تفاوت آن با Tag
+
+## Digest چیست؟
+Digest شناسه‌ای مبتنی بر Hash از محتوای یک Manifest یا Image Index در Registry است. در بسیاری از موارد با الگوریتم SHA-256 نمایش داده می‌شود؛ مانند:
+```text
+sha256:0123...abcd
+```
+
+Digest برای ارجاع دقیق به محتوای منتشرشده کاربرد دارد. اگر محتوای مرجع تغییر کند، Digest آن نیز تغییر می‌کند.
+
+## Tag در برابر Digest
+| ویژگی | Tag | Digest |
+|---|---|---|
+| نمونه | `nginx:1.27` | `nginx@sha256:...` |
+| ماهیت | نام قابل‌تغییر | شناسهٔ محتوایی |
+| قابلیت جابه‌جایی به محتوای جدید | بله، با تغییر Tag در Registry | خیر؛ محتوای متفاوت Digest متفاوت دارد |
+| کاربرد | نام‌گذاری نسخه‌ها و انتشار | ارجاع دقیق و قابل‌ردیابی |
+
+Tagهایی مانند `latest` تضمین نمی‌کنند همیشه به یک محتوای ثابت اشاره کنند. برای Deploy قابل‌تکرار، Digest می‌تواند مرجع دقیق‌تری باشد.
+
+## مشاهدهٔ Digest
+```bash
+# نمایش Digest در فهرست محلی، اگر موجود باشد
+docker image ls --digests
+
+# بررسی metadata محلی
+docker image inspect nginx:latest
+
+# استخراج RepoDigests
+docker image inspect --format '{{json .RepoDigests}}' nginx:latest
+```
+
+## دریافت Image با Digest
+```bash
+docker pull nginx@sha256:REPLACE_WITH_REAL_DIGEST
+```
+Digest نمونهٔ بالا placeholder است؛ باید Digest واقعی را از Registry معتبر دریافت کنی.
+
+## نکته‌های مهم
+- `Image ID` محلی، `RepoDigest` و Digest مربوط به Manifest/Index مفاهیم مرتبط اما یکسانی نیستند.
+- یک Tag ممکن است در زمان‌های مختلف به Digestهای متفاوت اشاره کند.
+- برای Image چندمعماری، Digest مربوط به OCI Index/Manifest List می‌تواند به Manifest مناسب پلتفرم هدایت کند.
+- برای بررسی محتوای Registry از `docker buildx imagetools inspect IMAGE` استفاده کن؛ این ابزار با metadata Registry کار می‌کند.
+- Digest جایگزین بررسی منبع، امضای Image و سیاست اعتماد نیست؛ فقط هویت محتوایی را مشخص می‌کند.
