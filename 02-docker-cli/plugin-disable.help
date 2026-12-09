@@ -1,0 +1,22 @@
+# docker plugin disable
+
+غیرفعال‌کردن یک Docker Engine Plugin فعال.
+
+## Syntax
+```bash
+docker plugin disable [OPTIONS] PLUGIN
+```
+
+## گزینه‌ها
+- `-f, --force`: غیرفعال‌سازی اجباری در صورت پشتیبانی.
+
+## مثال
+```bash
+docker plugin ls
+docker plugin disable example/plugin:latest
+docker plugin inspect example/plugin:latest
+```
+
+## نکات
+- غیرفعال‌کردن Plugin ممکن است سرویس‌ها یا Containerهایی را که به آن وابسته‌اند تحت تأثیر قرار دهد.
+- پیش از اجرا، وابستگی‌های Plugin را بررسی کن.
