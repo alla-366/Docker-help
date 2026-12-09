@@ -1,0 +1,39 @@
+دستور docker image save
+
+کاربرد:
+ذخیره‌کردن یک یا چند Docker Image در قالب آرشیو (معمولاً فایل tar) برای انتقال، نگهداری یا بارگذاری در یک Docker Host دیگر.
+
+ساختار:
+docker image save [OPTIONS] IMAGE [IMAGE...]
+
+معادل کوتاه:
+docker save [OPTIONS] IMAGE [IMAGE...]
+
+گزینه‌های مهم:
+-o, --output FILE    نوشتن آرشیو در فایل مشخص‌شده.
+--platform PLATFORM  ذخیره نسخه مربوط به پلتفرم مشخص؛ در صورت پشتیبانی Image Store و نسخه Docker.
+
+مثال:
+docker image save -o nginx.tar nginx:latest
+docker save -o app-images.tar myapp:1.0 redis:7
+docker image save --platform linux/amd64 -o nginx-amd64.tar nginx:latest
+
+ذخیره خروجی در فایل فشرده:
+docker image save nginx:latest | gzip > nginx.tar.gz
+
+انتقال و بارگذاری در سیستم دیگر:
+1. فایل آرشیو را به Docker Host مقصد منتقل کنید.
+2. آن را با دستور load وارد Docker کنید:
+
+docker image load -i nginx.tar
+docker image load -i nginx.tar.gz
+
+بررسی Imageهای ذخیره‌شده:
+docker image ls
+
+نکته‌ها:
+- save، Image را در قالب آرشیو ذخیره می‌کند؛ کانتینرهای در حال اجرا یا داده‌های داخل Volumeها را ذخیره نمی‌کند.
+- برای انتقال Image به سیستم دیگر از save در مبدأ و load در مقصد استفاده کنید.
+- دستور export برای خروجی‌گرفتن از فایل‌سیستم یک کانتینر است و با save تفاوت دارد.
+- save تمام لایه‌ها و اطلاعات لازم Image را برای بارگذاری مجدد نگه می‌دارد.
+- اگر چند Image را هم‌زمان ذخیره کنید، همه آن‌ها در یک آرشیو قرار می‌گیرند.
