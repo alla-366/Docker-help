@@ -1,48 +1,84 @@
 # انواع Mount در docker run
 
-Mount مسیر یا Storage را به فایل‌سیستم Container متصل می‌کند.
+Mount یک مسیر یا فضای ذخیره‌سازی را در مسیر مشخصی از فایل‌سیستم Container در دسترس قرار می‌دهد.
 
-## 1) Volume Mount
-Docker محل ذخیره‌سازی را مدیریت می‌کند.
-```bash
+## مقایسه
+
+| نوع | مبدأ | ماندگاری | کاربرد |
+|---|---|---|---|
+| Named Volume | مدیریت‌شده توسط Docker | تا حذف Volume | دیتابیس و داده پایدار |
+| Anonymous Volume | مدیریت‌شده با نام تصادفی | معمولاً باقی می‌ماند | داده وابسته به Container |
+| Bind Mount | مسیر مشخص Host | مستقل از Container | کد و تنظیمات |
+| tmpfs | حافظه میزبان | ناپایدار | فایل موقت |
+
+## Named Volume
+
+~~~bash
 docker volume create app-data
-docker run -d --name db --mount type=volume,src=app-data,dst=/var/lib/data nginx
-docker run -d -v app-data:/var/lib/data nginx
-```
+docker run -d --name app --mount type=volume,src=app-data,dst=/var/lib/app nginx
+docker run -d --name app2 -v app-data:/var/lib/app nginx
+~~~
 
-## 2) Bind Mount
-مسیر مشخص Host به Container متصل می‌شود.
-```bash
-docker run -d --mount type=bind,src="$PWD",dst=/app nginx
-docker run -v "$PWD":/app nginx
-```
-در `--mount` مسیر مبدأ Bind باید وجود داشته باشد؛ رفتار `-v` در ایجاد مسیر می‌تواند متفاوت باشد.
+Docker محل فیزیکی را مدیریت می‌کند. مسیر Mountpoint را با inspect ببینید و مستقیماً دست‌کاری نکنید.
 
-## 3) tmpfs
-داده موقت در حافظه Host نگهداری می‌شود و پایدار نیست.
-```bash
-docker run --tmpfs /run:rw,noexec,nosuid,size=64m nginx
-docker run --mount type=tmpfs,dst=/tmp,tmpfs-size=67108864 nginx
-```
+## Anonymous Volume
 
-## 4) Anonymous Volume
-```bash
-docker run -v /var/cache/app nginx
-```
-Docker Volume بدون نام مشخص برای مقصد می‌سازد.
+~~~bash
+docker run -d --name cache-demo -v /var/cache/app nginx
+docker inspect cache-demo --format '{{json .Mounts}}'
+~~~
+
+فقط مقصد مشخص شده و Docker نام تصادفی می‌سازد. برای داده مهم Named Volume خواناتر است.
+
+## Bind Mount
+
+~~~bash
+mkdir -p ./site
+printf 'hello\n' > ./site/index.html
+docker run --rm --mount type=bind,src="$PWD/site",dst=/usr/share/nginx/html,readonly nginx
+~~~
+
+مبدأ یک مسیر Host است. در --mount مسیر باید وجود داشته باشد؛ فرم -v ممکن است مسیر ناموجود را به Directory تبدیل کند.
+
+## tmpfs
+
+~~~bash
+docker run -d --name tmp-demo --tmpfs /run:rw,noexec,nosuid,size=64m nginx
+~~~
+
+داده با توقف/حذف Container پایدار نمی‌ماند. tmpfs تضمین رمزنگاری حافظه نیست و Host ممکن است Swap داشته باشد.
 
 ## گزینه‌های --mount
-- `type`: volume، bind یا tmpfs.
-- `src`/`source`: نام Volume یا مسیر Host.
-- `dst`/`destination`: مسیر مقصد در Container.
-- `readonly`/`ro`: فقط‌خواندنی.
-- Bind: گزینه‌هایی مانند `bind-propagation` و در نسخه‌های جدید `bind-create-src`.
-- tmpfs: گزینه‌هایی مانند `tmpfs-size` و `tmpfs-mode`.
+
+- type: volume، bind یا tmpfs.
+- src/source: نام Volume یا مسیر Host.
+- dst/destination/target: مقصد داخل Container.
+- readonly/ro: فقط‌خواندنی.
+- Volume: volume-nocopy برای جلوگیری از Copy-up اولیه.
+- Bind: bind-propagation و در نسخه‌های پشتیبانی‌شده bind-create-src.
+- tmpfs: tmpfs-size و tmpfs-mode.
 
 ## Read-only
-```bash
-docker run --mount type=bind,src="$PWD/config",dst=/etc/app,readonly nginx
-docker run -v app-data:/data:ro nginx
-```
 
-برای Mountهای جدید، فرم صریح `--mount` خواناتر است. مسیرهای حساس Host را به Container غیرقابل‌اعتماد Mount نکنید.
+~~~bash
+docker run -d --name web --mount type=bind,src="$PWD/config",dst=/etc/app,readonly nginx
+docker run -d --name reader --mount type=volume,src=app-data,dst=/data,readonly nginx
+~~~
+
+Read-only بودن Mount مانع تغییر داده از مسیر دیگری روی Host یا Container دارای Mount نوشتنی نیست.
+
+## تمرین
+
+1. یک Named Volume بسازید.
+2. با Container اول فایل بسازید.
+3. Container دوم همان Volume را فقط‌خواندنی Mount و فایل را بخواند.
+4. Bind Mount فقط‌خواندنی بسازید.
+5. ماندگاری Named Volume و tmpfs را مقایسه کنید.
+
+## نکات عملیاتی
+
+- برای داده پایدار سرویس‌ها Named Volume معمولاً انتخاب بهتری است.
+- برای کد و تنظیمات توسعه Bind Mount مناسب است؛ در Production فقط مسیرهای ضروری را Mount کنید.
+- مسیرهای حساس Host را به Container غیرقابل‌اعتماد Mount نکنید.
+- اگر فایل‌های Image ناپدید شدند، احتمالاً Mount مقصد را پوشانده است؛ بخش Mounts در docker inspect را ببینید.
+- در Docker Desktop، Bind Mount ممکن است برای I/O فایل‌های کوچک از Volume کندتر باشد.
