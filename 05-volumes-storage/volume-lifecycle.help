@@ -1,0 +1,41 @@
+# چرخه‌عمر Volume
+
+Volume از چرخه‌عمر Container جداست، اما حذف صریح، پاک‌سازی خودکار و ابزارهای Orchestration می‌توانند آن را حذف کنند.
+
+## مراحل متداول
+~~~bash
+docker volume create app-data
+docker run -d --name app --mount type=volume,src=app-data,dst=/data nginx
+docker ps -a --filter volume=app-data
+docker rm -f app
+docker volume inspect app-data
+docker volume rm app-data
+~~~
+
+## تفاوت دستورات حذف
+- docker rm CONTAINER: Container را حذف می‌کند؛ Named Volume باقی می‌ماند.
+- docker rm -v CONTAINER: Anonymous Volumeهای متصل را نیز برای حذف هدف می‌گیرد؛ Named Volumeهای صریح معمولاً باقی می‌مانند.
+- docker run --rm: پس از پایان Container، Anonymous Volumeهای متصل را پاک می‌کند.
+- docker volume rm: Volume مشخص را حذف می‌کند.
+- docker volume prune: Volumeهای بلااستفاده مطابق گزینه‌ها را پاک می‌کند.
+- docker compose down -v: Volumeهای متعلق به پروژه را طبق قواعد Compose حذف می‌کند؛ External Volumeها حذف نمی‌شوند.
+
+## سیاست نگهداری
+برای هر Volume مهم مشخص کنید:
+- مالک سرویس و محیط.
+- نوع و حساسیت داده.
+- دوره Backup و Retention.
+- مقصد و زمان آخرین Restore آزمایش‌شده.
+- شرایط مجاز حذف و مسئول تأیید.
+
+Labelها برای Inventory مفیدند، اما جایگزین کنترل دسترسی و Backup نیستند.
+
+## خطرهای رایج
+- اجرای prune -a بدون Inventory.
+- حذف Volume فقط به‌دلیل dangling بودن.
+- فرض اینکه حذف Container، داده را پاک یا Backup می‌کند.
+- اجرای دستور روی Docker Context اشتباه.
+- فرض اینکه Volume محلی با انتقال Container به Host دیگر منتقل می‌شود.
+
+## تمرین
+یک Named و یک Anonymous Volume بسازید. رفتار docker rm، docker rm -v و docker run --rm را در آزمایش‌های جداگانه مقایسه کنید.
