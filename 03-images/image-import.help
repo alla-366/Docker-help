@@ -1,0 +1,57 @@
+# docker image import
+
+## کاربرد
+
+ساخت یک Docker Image جدید از محتوای یک فایل‌سیستم آرشیوشده (Filesystem Archive)، یا از یک URL.
+
+این دستور معمولاً همراه با `docker export` استفاده می‌شود تا از فایل‌سیستم یک کانتینر، Image جدید ساخته شود.
+
+## ساختار
+
+```bash
+docker image import [OPTIONS] file|URL|- [REPOSITORY[:TAG]]
+docker import [OPTIONS] file|URL|- [REPOSITORY[:TAG]]
+```
+
+## گزینه‌های مهم
+
+| گزینه | کاربرد |
+|---|---|
+| `-c, --change` | اعمال تغییرات پشتیبانی‌شده روی تنظیمات Image، مانند `CMD`، `ENTRYPOINT`، `ENV`، `EXPOSE`، `LABEL`، `USER` و `WORKDIR` |
+| `-m, --message` | ثبت پیام توضیحی برای Image |
+
+## مثال‌ها
+
+### ساخت Image از فایل آرشیو
+
+```bash
+docker image import rootfs.tar myapp:v1
+```
+
+### ساخت Image همراه با تنظیم CMD
+
+```bash
+docker image import --change 'CMD ["bash"]' rootfs.tar myapp:v1
+```
+
+### بررسی Image ساخته‌شده
+
+```bash
+docker image ls
+docker image inspect myapp:v1
+```
+
+## تفاوت docker import و docker load
+
+| دستور | ورودی | نتیجه |
+|---|---|---|
+| `docker import` | آرشیو فایل‌سیستم، معمولاً خروجی `docker export` | ساخت Image جدید از فایل‌سیستم |
+| `docker load` | آرشیو Image، معمولاً خروجی `docker save` | بازیابی Image همراه با لایه‌ها و metadata ذخیره‌شده |
+
+## نکته‌ها
+
+- `import` تاریخچه لایه‌ها، metadata و تنظیمات Image اصلی را بازیابی نمی‌کند؛ یک Image جدید از فایل‌سیستم آرشیوشده می‌سازد.
+- تنظیماتی مثل `CMD` و `ENTRYPOINT` را در صورت نیاز باید با `--change` تعیین کنی.
+- برای انتقال عادی Image بین Docker Hostها، معمولاً جفت `docker save` و `docker load` انتخاب مناسب‌تری است.
+- برای ساخت Image قابل‌تکرار و قابل‌نگهداری، معمولاً Dockerfile را به `import` ترجیح بده.
+- برای تمرین کامل، فایل `04-containers/export-import-to-image.help` را ببین.
