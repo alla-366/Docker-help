@@ -1,27 +1,63 @@
-# docker volume create
+# دستور docker volume create
 
-ساخت Volume برای نگهداری داده مستقل از چرخه عمر Container.
+Volume فضای ذخیره‌سازی مستقل از چرخه‌عمر Container است. ساخت Volume به‌تنهایی داده‌ای داخل آن ایجاد نمی‌کند.
 
 ## Syntax
-```bash
+
+~~~bash
 docker volume create [OPTIONS] [VOLUME]
-```
+~~~
 
-## گزینه‌های مهم
-- `--driver`: انتخاب Volume Driver؛ پیش‌فرض local.
-- `--label`: افزودن Metadata.
-- `--opt, -o`: ارسال گزینه به Driver.
+اگر نام ندهید، Docker نام تصادفی می‌سازد. برای داده مهم نام صریح انتخاب کنید.
 
-## مثال
-```bash
+## گزینه‌ها
+
+- -d, --driver: درایور Volume؛ پیش‌فرض local.
+- --label: افزودن Metadata به‌شکل key=value؛ قابل تکرار.
+- -o, --opt: گزینه‌های مخصوص Driver؛ قابل تکرار.
+- --help: راهنمای نسخه نصب‌شده.
+
+گزینه‌های --opt عمومی و یکسان برای همه Driverها نیستند.
+
+## مثال‌ها
+
+~~~bash
 docker volume create app-data
-docker volume create --driver local --label env=prod prod-data
-docker volume create --driver local --opt type=none --opt o=bind --opt device=/srv/data host-data
-```
+docker volume create --label environment=staging --label backup=daily app-data-staging
+docker volume create --driver local local-data
+docker volume ls
+docker volume inspect app-data
+~~~
+
+## Local Volume متصل به مسیر Host
+
+~~~bash
+sudo mkdir -p /srv/app-data
+docker volume create \
+  --driver local \
+  --opt type=none \
+  --opt o=bind \
+  --opt device=/srv/app-data \
+  host-app-data
+~~~
+
+این الگو همچنان به همان Host وابسته است و Storage توزیع‌شده ایجاد نمی‌کند.
 
 ## استفاده
-```bash
-docker run -d --name app --mount type=volume,src=app-data,dst=/data nginx
-```
 
-Volume را با `docker volume ls` و `docker volume inspect` بررسی کنید. حذف Volume می‌تواند داده‌ها را از دسترس خارج کند؛ پیش از `docker volume rm` از نبود مصرف‌کننده و نیاز به Backup مطمئن شوید.
+~~~bash
+docker run -d --name app \
+  --mount type=volume,src=app-data,dst=/var/lib/app nginx
+~~~
+
+## نکات مهم
+
+- حذف Container به‌تنهایی Named Volume را حذف نمی‌کند.
+- ساخت Volume به معنی Backup نیست.
+- Labelها برای دسته‌بندی و انتخاب در پاک‌سازی مفیدند، اما قفل حفاظتی نیستند.
+- برای Driver خارجی، نصب Plugin، شبکه، مجوزها و Backup را بررسی کنید.
+- پیش از ساخت Volume متصل به مسیر Host، مسیر و مجوزهای آن را بازبینی کنید.
+
+## تمرین
+
+Volume با نام lab-db و Labelهای env=lab و backup=required بسازید؛ سپس Driver و Labelها را با inspect استخراج کنید.
