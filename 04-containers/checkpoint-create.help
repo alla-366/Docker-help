@@ -1,0 +1,31 @@
+# docker checkpoint create
+
+ساخت Checkpoint از وضعیت یک Container در حال اجرا. این قابلیت با استفاده از Checkpoint/Restore و وابستگی‌هایی مانند CRIU، وضعیت پردازش را ذخیره می‌کند تا در شرایط پشتیبانی‌شده بتوان آن را از همان نقطه بازیابی کرد.
+
+## وضعیت و پیش‌نیاز
+Checkpoint/Restore یک قابلیت Experimental است و به نسخه Docker Engine، Runtime، Kernel، CRIU و نوع Workload وابسته است. روی همه سیستم‌ها و Containerها قابل استفاده نیست.
+
+## Syntax
+```bash
+docker checkpoint create [OPTIONS] CONTAINER CHECKPOINT
+```
+
+## گزینه‌های مهم
+- `--leave-running`: پس از ساخت Checkpoint، Container را در حال اجرا نگه می‌دارد.
+- `--checkpoint-dir`: تعیین مسیر سفارشی ذخیره Checkpoint، در نسخه‌های پشتیبان.
+
+## مثال
+```bash
+docker checkpoint create app checkpoint-01
+docker checkpoint ls app
+```
+
+برای بازیابی، در محیطی که قابلیت و پیش‌نیازها را پشتیبانی می‌کند:
+```bash
+docker start --checkpoint checkpoint-01 app
+```
+
+## محدودیت‌ها و تفاوت‌ها
+- Checkpoint جایگزین Backup از Volume یا Image نیست؛ داده‌های پایدار برنامه باید جداگانه Backup شوند.
+- برخی تنظیمات مانند TTY تعاملی و ویژگی‌های Kernel ممکن است مانع Checkpoint شوند.
+- برای بررسی سازگاری، مستندات رسمی Checkpoint/Restore و نسخه Engine را بررسی کن.
