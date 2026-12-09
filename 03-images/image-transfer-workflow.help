@@ -1,0 +1,71 @@
+# انتقال Image بین Docker Hostها (Save → Transfer → Load)
+
+## هدف
+انتقال Image بدون نیاز به Pull از Registry؛ مناسب محیط‌های آزمایشگاهی، شبکه‌های محدود یا انتقال آفلاین.
+
+## پیش‌نیاز
+- روی مبدأ Image موردنظر موجود باشد.
+- روی مقصد Docker Engine فعال و فضای کافی موجود باشد.
+- مسیر انتقال فایل بین دو سیستم در دسترس باشد؛ مانند SCP، حافظهٔ USB یا مسیر اشتراکی.
+
+## مرحلهٔ ۱: شناسایی Image روی مبدأ
+```bash
+docker image ls
+docker image inspect myapp:1.0
+```
+
+اگر Image چند Tag دارد، Tagهای موردنیاز را پیش از ذخیره مشخص کن.
+
+## مرحلهٔ ۲: ذخیرهٔ Image
+```bash
+docker image save -o myapp-1.0.tar myapp:1.0
+```
+
+برای ذخیرهٔ چند Image در یک آرشیو:
+```bash
+docker image save -o app-stack.tar myapp:1.0 redis:7 nginx:stable
+```
+
+## مرحلهٔ ۳: فشرده‌سازی اختیاری
+```bash
+gzip -k myapp-1.0.tar
+```
+فایل `myapp-1.0.tar.gz` ساخته می‌شود و فایل اصلی نیز باقی می‌ماند.
+
+## مرحلهٔ ۴: بررسی صحت فایل
+روی مبدأ:
+```bash
+sha256sum myapp-1.0.tar.gz
+```
+مقدار Hash را همراه فایل به مقصد منتقل کن. روی مقصد:
+```bash
+sha256sum myapp-1.0.tar.gz
+```
+دو مقدار باید دقیقاً برابر باشند. این کار خرابی ناخواستهٔ فایل در انتقال را آشکار می‌کند؛ به‌تنهایی اصالت فرستنده را اثبات نمی‌کند.
+
+## مرحلهٔ ۵: انتقال فایل
+نمونه با SCP از مبدأ:
+```bash
+scp myapp-1.0.tar.gz user@DESTINATION_HOST:/tmp/
+```
+نام کاربر و مقصد را با مقادیر واقعی محیط خود جایگزین کن.
+
+## مرحلهٔ ۶: بارگذاری روی مقصد
+```bash
+gunzip -k /tmp/myapp-1.0.tar.gz
+docker image load -i /tmp/myapp-1.0.tar
+```
+اگر آرشیو فشرده مستقیماً پشتیبانی شود، می‌توانی آن را مستقیم به `docker image load -i` بدهی؛ رفتار نسخهٔ نصب‌شده را بررسی کن.
+
+## مرحلهٔ ۷: تأیید
+```bash
+docker image ls
+docker image inspect myapp:1.0
+```
+
+## نکته‌های مهم
+- `save/load` خود Image را منتقل می‌کند؛ Containerهای در حال اجرا، شبکه‌ها، Volumeها و داده‌های Volume را منتقل نمی‌کند.
+- برای انتقال داده‌های پایدار برنامه باید از روش Backup/Restore مناسب Volume یا سرویس مربوط استفاده کنی.
+- برای انتقال فایل‌سیستم یک Container از `export/import` استفاده می‌شود، اما این روش جایگزین انتقال کامل Image نیست.
+- در محیط Production، Registry معمولاً روش استاندارد انتشار و توزیع Image است.
+- برای مشاهدهٔ جزئیات: `docker image save --help` و `docker image load --help`.
