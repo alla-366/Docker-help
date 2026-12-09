@@ -1,0 +1,54 @@
+# Multi-platform Images و Manifest List / OCI Image Index
+
+## مسئله چیست؟
+Image ممکن است برای معماری‌ها و سیستم‌عامل‌های متفاوت ساخته شود؛ برای نمونه:
+- `linux/amd64`
+- `linux/arm64`
+- `linux/arm/v7`
+
+به‌جای انتشار نام‌های جداگانه برای هر معماری، می‌توان یک نام مشترک در Registry داشت که به Manifest مناسب هر پلتفرم اشاره کند.
+
+## Manifest List و OCI Image Index
+این ساختار یک فهرست از Manifestهای پلتفرم‌های مختلف است. هنگام Pull، Docker Client و Registry با توجه به پلتفرم مقصد نسخهٔ سازگار را انتخاب می‌کنند.
+
+## مشاهدهٔ پلتفرم‌های منتشرشده
+```bash
+docker buildx imagetools inspect nginx:latest
+```
+خروجی، اطلاعات Manifest/Index و پلتفرم‌های موجود در Registry را نشان می‌دهد.
+
+## Build و Push چندمعماری با Buildx
+ابتدا Builder را بررسی کن:
+```bash
+docker buildx ls
+```
+
+سپس از مسیر پروژه‌ای که Dockerfile در آن قرار دارد:
+```bash
+docker buildx build \
+  --platform linux/amd64,linux/arm64 \
+  -t REGISTRY_USER/myapp:1.0 \
+  --push .
+```
+نام Registry و Repository را با مقصد واقعی جایگزین کن. گزینهٔ `--push` خروجی را به Registry ارسال می‌کند؛ صرف Build محلی لزوماً یک Multi-platform Index قابل‌انتشار تولید نمی‌کند.
+
+## بررسی نتیجه
+```bash
+docker buildx imagetools inspect REGISTRY_USER/myapp:1.0
+```
+
+## دریافت برای پلتفرم مقصد
+```bash
+docker pull REGISTRY_USER/myapp:1.0
+```
+در حالت عادی Docker نسخهٔ مناسب پلتفرم میزبان را انتخاب می‌کند. برای بررسی پلتفرم محلی:
+```bash
+docker version --format '{{.Server.Os}}/{{.Server.Arch}}'
+```
+
+## نکته‌ها
+- همهٔ معماری‌ها باید واقعاً در Image Index منتشر شده باشند؛ وجود Tag مشترک به‌تنهایی اثبات‌کنندهٔ پشتیبانی چندمعماری نیست.
+- Build برای معماری غیر بومی ممکن است به emulation یا یک Builder با Nodeهای چندمعماری نیاز داشته باشد.
+- برای انتشار Multi-platform جدید، Buildx معمولاً مسیر پیشنهادی است؛ فرمان‌های قدیمی‌تر `docker manifest` نیز وجود دارند اما ممکن است محدودیت‌های نسخه‌ای و وضعیت experimental داشته باشند.
+- Manifest List در اصطلاح Docker و OCI Image Index در استاندارد OCI مفاهیم بسیار نزدیک و معمولاً هم‌نقش‌اند.
+- این موضوع در سطح Registry است؛ فایل‌های مربوط به Buildx در `07-dockerfile-build` را نیز ببین.
