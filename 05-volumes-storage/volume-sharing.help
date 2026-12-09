@@ -1,0 +1,37 @@
+# اشتراک Volume بین چند Container
+
+چند Container می‌توانند یک Volume را Mount کنند. این کار برای الگوی Writer/Reader و سرویس‌های همکار مفید است؛ اما اشتراک Volume به‌تنهایی هماهنگی نوشتن یا قفل‌گذاری را تضمین نمی‌کند.
+
+## ساخت و نوشتن
+~~~bash
+docker volume create shared-data
+docker run --rm --mount type=volume,src=shared-data,dst=/data alpine sh -c 'echo created-by-writer >/data/message.txt'
+docker run --rm --mount type=volume,src=shared-data,dst=/data,readonly alpine cat /data/message.txt
+~~~
+
+## دو Container با دسترسی نوشتن
+~~~bash
+docker run -d --name writer-a --mount type=volume,src=shared-data,dst=/data alpine sh -c 'while true; do date >> /data/a.log; sleep 5; done'
+docker run -d --name writer-b --mount type=volume,src=shared-data,dst=/data alpine sh -c 'while true; do date >> /data/b.log; sleep 7; done'
+~~~
+
+این مثال فقط برای آزمایش است. نوشتن هم‌زمان روی یک فایل مشترک می‌تواند Race condition یا خرابی داده ایجاد کند.
+
+## الگوی امن‌تر
+- اگر معماری اجازه می‌دهد یک Writer و چند Reader فقط‌خواندنی داشته باشید.
+- از قفل‌گذاری و پروتکل هماهنگی خود برنامه استفاده کنید.
+- برای دیتابیس از معماری Replication/Cluster رسمی همان محصول استفاده کنید.
+- Read-only را در Mount مصرف‌کننده اعمال کنید.
+
+## اشتراک بین Hostها
+Named Volume محلی خودکار بین Hostها مشترک نمی‌شود. برای چند Host به Storage و Driver سازگار نیاز دارید؛ قفل‌گذاری، Consistency و Failover را بررسی کنید.
+
+## عیب‌یابی
+~~~bash
+docker ps -a --filter volume=shared-data
+docker volume inspect shared-data
+docker inspect writer-a --format '{{json .Mounts}}'
+~~~
+
+## تمرین
+یک Container فایل ایجاد کند و Container دوم همان فایل را Read-only بخواند. سپس Container سوم با دسترسی نوشتن اجرا کنید و تفاوت Reader و Writer را ثبت کنید.
