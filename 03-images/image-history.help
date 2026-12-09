@@ -1,0 +1,40 @@
+دستور docker image history
+
+کاربرد:
+نمایش تاریخچه لایه‌های یک Image؛ از جمله زمان ایجاد هر لایه، دستور یا مرحله‌ای که آن را ساخته و اندازه لایه.
+
+ساختار:
+docker image history [OPTIONS] IMAGE
+
+گزینه‌های مهم:
+-H, --human          نمایش اندازه‌ها و زمان‌ها به‌شکل خواناتر (پیش‌فرض true)
+--no-trunc           نمایش کامل اطلاعات، به‌خصوص دستورهای طولانی CREATED BY
+-q, --quiet          نمایش فقط شناسه لایه‌ها
+--format FORMAT      قالب‌بندی خروجی با قالب Go
+
+مثال:
+docker image history nginx:latest
+docker image history --no-trunc nginx:latest
+docker image history --format "table {{.CreatedBy}}\t{{.Size}}" nginx:latest
+docker image history -q nginx:latest
+
+فیلدهای مهم خروجی:
+IMAGE       شناسه لایه؛ ممکن است برای بعضی لایه‌ها <missing> باشد.
+CREATED     زمان سپری‌شده از ایجاد لایه.
+CREATED BY  دستور یا مرحله‌ای که لایه را ایجاد کرده است.
+SIZE        اندازه تغییرات ثبت‌شده در همان لایه.
+COMMENT     توضیح ثبت‌شده برای لایه، در صورت وجود.
+
+بررسی Image حجیم:
+برای پیدا کردن مرحله‌هایی که حجم زیادی به Image اضافه کرده‌اند، ستون SIZE را بررسی کنید. سپس با --no-trunc دستور کامل CREATED BY را ببینید تا مرحله مربوط را بهتر شناسایی کنید.
+
+مثال:
+docker image history --no-trunc myapp:latest
+docker image history --format "table {{.CreatedBy}}\t{{.Size}}" myapp:latest
+
+نکته‌ها:
+- خروجی معمولاً از جدیدترین لایه به قدیمی‌ترین لایه نمایش داده می‌شود.
+- SIZE اندازه تغییرات همان لایه است، نه اندازه نهایی کل Image.
+- برای تحلیل دقیق حجم، به لایه‌های بزرگ و دستور سازنده آن‌ها توجه کنید؛ ممکن است چند لایه در مجموع حجم زیادی ایجاد کرده باشند.
+- تاریخچه Image لزوماً معادل متن دقیق Dockerfile نیست؛ اطلاعات اصلی دستورهای Build را نشان می‌دهد و ممکن است در Imageهای خاص یا بازسازی‌شده کامل نباشد.
+- docker image history برای بررسی تاریخچه لایه‌هاست؛ docker image inspect برای دیدن تنظیمات و Metadata خود Image استفاده می‌شود.
