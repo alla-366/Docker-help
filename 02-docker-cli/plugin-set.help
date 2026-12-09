@@ -1,0 +1,19 @@
+# docker plugin set
+
+تغییر تنظیمات قابل‌تغییر یک Docker Engine Plugin نصب‌شده.
+
+## Syntax
+```bash
+docker plugin set PLUGIN KEY=VALUE [KEY=VALUE...]
+```
+
+## مثال
+```bash
+docker plugin inspect example/plugin:latest
+docker plugin set example/plugin:latest DEBUG=1
+```
+
+## نکات
+- فقط تنظیماتی را می‌توان تغییر داد که Plugin در پیکربندی خود قابل‌تغییر تعریف کرده باشد.
+- نام Key و نوع Value به همان Plugin وابسته است؛ مثال بالا صرفاً نمونه‌ای فرضی است.
+- پیش از تغییر، مستندات Plugin و وضعیت سرویس‌های وابسته را بررسی کن.
