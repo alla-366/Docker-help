@@ -1,0 +1,42 @@
+# دستور docker volume rm
+
+یک یا چند Volume مشخص را حذف می‌کند. حذف Volume می‌تواند داده‌های آن را برای همیشه از دسترس خارج کند؛ ابتدا مصرف‌کننده‌ها و Backup را بررسی کنید.
+
+## Syntax
+~~~bash
+docker volume rm [OPTIONS] VOLUME [VOLUME...]
+~~~
+
+## گزینه‌ها
+- -f, --force: تلاش برای حذف اجباری و سرکوب برخی خطاها/تأییدها؛ جایگزین توقف سرویس یا آزادسازی وابستگی‌ها نیست.
+- --help: راهنمای نسخه نصب‌شده.
+
+## روند امن
+~~~bash
+docker context show
+docker volume inspect app-data
+docker ps -a --filter volume=app-data
+~~~
+
+Containerهای مصرف‌کننده را شناسایی کنید. اگر مجاز است، ابتدا برنامه را کنترل‌شده متوقف کنید، Backup معتبر بگیرید و سپس Volume را حذف کنید.
+
+## مثال
+~~~bash
+docker volume rm app-data
+docker volume rm old-cache test-data
+~~~
+
+اگر Volume هنوز در استفاده باشد، Docker معمولاً خطای Conflict می‌دهد. Container متصل را فقط پس از بررسی پیامدها حذف یا اصلاح کنید:
+~~~bash
+docker rm app-container
+docker volume rm app-data
+~~~
+
+گزینه docker rm -v برای حذف Volumeهای Anonymous متصل به Container است؛ Named Volumeها را به‌طور معمول حذف نمی‌کند.
+
+## تفاوت با prune
+- volume rm: نام Volume را صریحاً مشخص می‌کنید.
+- volume prune: Docker Volumeهای بلااستفاده مطابق دامنه و فیلتر را انتخاب می‌کند.
+
+## تمرین
+یک Volume به نام rm-lab بسازید، آن را به Container متصل کنید و تلاش کنید حذفش کنید. خطای احتمالی را ثبت کنید. سپس Container را حذف کنید و Volume را دوباره حذف کنید. از داده واقعی استفاده نکنید.
