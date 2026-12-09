@@ -1,0 +1,59 @@
+# بررسی صحت نصب Docker Engine
+
+## 1. بررسی نسخه Client و Server
+
+```bash
+docker version
+```
+
+در خروجی، بخش‌های Client و Server را جداگانه ببین. نبودن Server معمولاً نشانه مشکل ارتباط CLI با daemon است.
+
+## 2. بررسی اطلاعات Engine
+
+```bash
+docker info
+```
+
+اطلاعاتی مانند Storage Driver، تعداد Containerها و Imageها، نسخه Kernel و وضعیت Runtime نمایش داده می‌شود.
+
+## 3. بررسی سرویس‌ها
+
+```bash
+sudo systemctl status docker
+sudo systemctl status containerd
+```
+
+## 4. اجرای Container آزمایشی
+
+```bash
+sudo docker run hello-world
+```
+
+این فرمان در صورت نیاز Image آزمایشی را دریافت می‌کند، Container را اجرا می‌کند و پیام موفقیت نمایش می‌دهد.
+
+اگر دسترسی بدون sudo را قبلاً به‌صورت آگاهانه تنظیم کرده‌ای، می‌توانی `sudo` را حذف کنی.
+
+## 5. بررسی خروجی Container
+
+```bash
+docker ps -a
+docker image ls
+```
+
+Container مربوط به hello-world پس از چاپ پیام خارج می‌شود؛ بنابراین ممکن است در `docker ps` دیده نشود و در `docker ps -a` قابل مشاهده باشد.
+
+## 6. بررسی لاگ در صورت خطا
+
+```bash
+sudo journalctl -u docker -n 100 --no-pager
+```
+
+## چک‌لیست موفقیت
+- [ ] Docker Client اجرا می‌شود.
+- [ ] Client به Server متصل می‌شود.
+- [ ] سرویس Docker فعال است.
+- [ ] Image آزمایشی دریافت می‌شود.
+- [ ] Container آزمایشی اجرا و خارج می‌شود.
+
+## منبع رسمی
+https://docs.docker.com/engine/install/
