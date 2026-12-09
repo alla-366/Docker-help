@@ -1,0 +1,83 @@
+# نصب Docker Engine روی Ubuntu
+
+## روش پیشنهادی
+استفاده از APT Repository رسمی Docker؛ این روش نصب و به‌روزرسانی را از طریق Package Manager ممکن می‌کند.
+
+## 1. حذف بسته‌های متعارض
+ابتدا بسته‌های نصب‌شده را بررسی کن:
+
+```bash
+dpkg -l | grep -E 'docker.io|docker-compose|docker-doc|docker-buildx|podman-docker|containerd|runc'
+```
+
+اگر بسته متعارض نصب است، فقط پس از بررسی اثر آن روی سرویس‌های موجود، آن را حذف کن. حذف بسته به‌تنهایی لزوماً داده‌های Docker را پاک نمی‌کند.
+
+## 2. نصب ابزارهای موردنیاز و افزودن کلید رسمی
+
+```bash
+sudo apt update
+sudo apt install ca-certificates curl
+sudo install -m 0755 -d /etc/apt/keyrings
+sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+sudo chmod a+r /etc/apt/keyrings/docker.asc
+```
+
+## 3. افزودن Repository رسمی
+
+```bash
+sudo tee /etc/apt/sources.list.d/docker.sources <<EOF
+Types: deb
+URIs: https://download.docker.com/linux/ubuntu
+Suites: $(. /etc/os-release && echo "${UBUNTU_CODENAME:-$VERSION_CODENAME}")
+Components: stable
+Architectures: $(dpkg --print-architecture)
+Signed-By: /etc/apt/keyrings/docker.asc
+EOF
+```
+
+سپس:
+
+```bash
+sudo apt update
+```
+
+## 4. نصب Engine و Pluginها
+
+```bash
+sudo apt install docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+```
+
+بسته‌ها:
+- `docker-ce`: Docker Engine
+- `docker-ce-cli`: Docker CLI
+- `containerd.io`: containerd موردنیاز Docker
+- `docker-buildx-plugin`: ابزار Buildx
+- `docker-compose-plugin`: فرمان `docker compose`
+
+## 5. بررسی سرویس
+
+```bash
+sudo systemctl status docker
+sudo systemctl enable --now docker
+```
+
+## 6. تست نصب
+
+```bash
+sudo docker run hello-world
+```
+
+## عیب‌یابی اولیه
+
+```bash
+sudo journalctl -u docker -n 100 --no-pager
+sudo systemctl status containerd
+```
+
+اگر Repository کار نکرد، مقدار codename و معماری را بررسی کن و مطمئن شو نسخه Ubuntu در فهرست نسخه‌های پشتیبانی‌شده Docker قرار دارد.
+
+## هشدار
+به گروه `docker` دسترسی root-equivalent دارد. قبل از افزودن کاربر به این گروه، فایل مربوط به امنیت پس از نصب را بخوان.
+
+## منبع رسمی
+https://docs.docker.com/engine/install/ubuntu/
