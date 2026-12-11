@@ -1,0 +1,38 @@
+# Docker Hardening Checklist
+
+## Purpose
+Checklist across host, daemon, images, runtime, secrets, networks, logging, and patching.
+
+## Core concepts
+- Establish authorization, scope, and a safe test environment before performing an assessment.
+- Preserve relevant evidence and distinguish observed facts from assumptions.
+- Prioritize remediation by impact, exposure, exploitability, and business criticality.
+
+## Example
+```bash
+docker info
+```
+
+> Replace placeholders such as `CONTAINER` and `IMAGE` with lab values. Some commands require Linux, elevated privileges, Docker Bench, or third-party tools. Run host-level audits only on systems you administer or are explicitly authorized to assess.
+
+## Practical workflow
+1. Define scope and capture the baseline configuration.
+2. Inspect daemon, image, container, host, and network settings relevant to the issue.
+3. Record evidence with timestamps and tool versions.
+4. Apply a minimal corrective change in a test environment.
+5. Re-test, document residual risk, and assign follow-up ownership.
+
+## Security notes
+- Avoid destructive testing on production workloads.
+- Protect logs, inspection output, and evidence because they may contain sensitive configuration or metadata.
+- Treat container security as a host-level concern too; a compromised or misconfigured daemon can affect the host.
+
+## Common mistakes
+- Running scanners without understanding their privileges or side effects.
+- Treating benchmark output as a substitute for threat modeling.
+- Deleting or rebuilding evidence before incident review is complete.
+
+## References
+- Docker Engine security: https://docs.docker.com/engine/security/
+- Docker Bench Security: https://github.com/docker/docker-bench-security
+- CIS Benchmarks: https://www.cisecurity.org/cis-benchmarks
