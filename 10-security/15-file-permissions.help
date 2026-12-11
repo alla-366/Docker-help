@@ -1,0 +1,42 @@
+# Container File Permissions
+
+## Purpose
+Understand UID/GID, ownership, mode bits, umask, bind-mount ownership, and least-privilege file access.
+
+## Key concepts
+- **Scope:** Identify whether this control applies to the Docker daemon, image build, container runtime, host kernel, network, or deployment pipeline.
+- **Least privilege:** Grant only the identities, capabilities, files, devices, and network paths required by the workload.
+- **Verification:** Do not assume a configuration is active; inspect the effective runtime state and test the application.
+
+## Command / configuration example
+```bash
+docker run --rm alpine sh -c 'id; umask; ls -ln /'
+```
+
+> The example is a starting point. Replace placeholders such as `CONTAINER`, `NETWORK`, and `IMAGE` with values from your lab. Some commands require Linux, Docker Engine, BuildKit, Swarm, or an installed third-party tool. Check the relevant platform documentation before applying them to production.
+
+## What to verify
+1. Confirm the Docker Engine and platform support the feature.
+2. Inspect the effective configuration rather than relying only on source files.
+3. Test the workload with the minimum required permissions.
+4. Check application logs and Docker events for unexpected failures.
+5. Record the control, evidence, owner, and any approved exception.
+
+## Security considerations
+- Avoid broad privileges and host-level access unless there is a documented operational requirement.
+- Never place credentials directly in images, source control, command history, or diagnostic output.
+- Prefer immutable, reviewed configuration and repeatable deployment workflows.
+- Validate changes in a disposable lab before production rollout.
+
+## Common mistakes
+- Copying an example without checking its platform-specific behavior.
+- Treating a successful command as proof that the security objective is met.
+- Forgetting that host configuration and kernel behavior remain part of the container security boundary.
+
+## Related topics
+See the neighboring files in `10-security/` for related controls and the broader hardening workflow.
+
+## References
+- Docker documentation: https://docs.docker.com/engine/security/
+- Docker Engine security: https://docs.docker.com/engine/security/
+- Linux kernel documentation: https://docs.kernel.org/
